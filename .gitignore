@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# Memory images
+*.mem
+*.raw
+*.dmp
+*.vmem
+
+# Forensic datasets and outputs
+/datasets/
+/results/
+/reports/
+/logs/
+
+# Trained ML models
+/models/
+
+# macOS
+.DS_Store
