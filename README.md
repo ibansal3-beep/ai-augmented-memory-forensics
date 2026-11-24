@@ -68,6 +68,9 @@ Heuristic Findings          Isolation Forest
          Integrated Forensic Report
                       |
                       v
+          Evidence Reconstruction Join
+                      |
+                      v
              Analyst Investigation
 ```
 
@@ -221,6 +224,7 @@ ai-augmented-memory-forensics/
 |-- evidence_reconstruction_v2.py
 |-- validate_detector.py
 |-- final_report.py
+|-- integrate_evidence.py
 |
 |-- ml/
 |   |-- __init__.py
@@ -378,7 +382,26 @@ reports/final/redline_integrated_report.json
 reports/final/redline_integrated_processes.csv
 ```
 
-The integrated report combines heuristic findings, associated rule evidence, and machine learning rankings. Separate evidence-reconstruction outputs are not yet fully merged into this report.
+The base integrated report combines heuristic findings, associated rule evidence, and machine learning rankings. To add the process-centered reconstruction evidence, run the following additional step.
+
+### Step 8 — Integrate reconstructed forensic evidence
+
+This step requires the RedLine reconstruction report at `reports/redline/evidence_reconstruction_v3.json` and the base outputs generated in Step 7.
+
+```bash
+python integrate_evidence.py --dataset redline
+```
+
+Outputs:
+
+```text
+reports/final/redline_integrated_evidence_report.json
+reports/final/redline_integrated_evidence_report.md
+```
+
+The enhanced reports include process identity and relationships, executable and command-line artifacts, recovered network objects, network summaries, and temporal-consistency warnings. They preserve the base report files.
+
+The RedLine experiment successfully matched both available reconstructions to the integrated 100-process report. Matching is provisional because PID and process name alone do not establish historical process identity or network-object ownership.
 
 ## Testing
 
@@ -388,11 +411,19 @@ Run the heuristic regression tests:
 python validate_detector.py
 ```
 
+Run the six synthetic ML pipeline regression tests:
+
+```bash
+python -m unittest discover -s tests -p "test_ml_pipeline.py" -v
+```
+
+In the project's verified run, all 12 heuristic tests and all 6 ML tests passed. The ML tests check training outputs, reproducibility, frozen-model inference, missing-feature rejection, synthetic feature extraction, and base report generation. They do not yet provide dedicated automated coverage of `integrate_evidence.py`.
+
 Check Python syntax:
 
 ```bash
 python -m compileall -q ml detector.py \
-    evidence_reconstruction.py final_report.py
+    evidence_reconstruction.py final_report.py integrate_evidence.py
 ```
 
 Verify Python package dependencies:
@@ -401,7 +432,7 @@ Verify Python package dependencies:
 python -m pip check
 ```
 
-These checks do not constitute a complete automated end-to-end evaluation of the entire ML pipeline.
+These synthetic checks verify implemented behaviors but do not establish real-world detection accuracy, cross-platform support, or comprehensive end-to-end performance on independent labeled memory images.
 
 ## Limitations
 
@@ -431,14 +462,14 @@ Potential extensions include:
 - Improving anomaly explanations and feature attribution.
 - Assessing model robustness to missing or unreliable forensic artifacts.
 - Adding dedicated Linux and macOS evidence extraction adapters.
-- Integrating additional evidence-reconstruction outputs into the final investigation report.
-- Adding comprehensive automated end-to-end tests.
+- Adding a dedicated regression test for evidence-reconstruction integration and verifying provenance-sensitive joins.
+- Expanding automated end-to-end tests using independently sourced, labeled memory images.
 
 ## Conclusion
 
 Team KIRB demonstrates an AI-augmented approach to Windows memory forensics by combining explainable heuristic detection, process-centered evidence reconstruction, and unsupervised machine learning.
 
-The current implementation successfully extracts process-level features, identifies rule-supported suspicious-process candidates, generates anomaly rankings, evaluates feature sensitivity, and applies a frozen model to a separate process snapshot.
+The current implementation successfully extracts process-level features, identifies rule-supported suspicious-process candidates, generates anomaly rankings, evaluates feature sensitivity, applies a frozen model to a separate process snapshot, and integrates reconstruction evidence with rule findings and ML rankings.
 
 The results demonstrate a working forensic investigation pipeline while recognizing that anomaly detection is an investigative aid rather than proof of malicious activity.
 
