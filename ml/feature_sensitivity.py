@@ -61,6 +61,20 @@ FEATURE_GROUPS = {
         "network_temporal_inconsistency_count",
         "network_temporal_plausible_count",
     ],
+
+    "network_without_temporal_inconsistency": [
+        "threads",
+        "child_count",
+        "command_length",
+        "command_missing",
+        "path_length",
+        "path_missing",
+        "wow64",
+        "network_object_count",
+        "foreign_address_count",
+        "network_temporal_plausible_count",
+    ],
+
 }
 
 
