@@ -222,6 +222,7 @@ ai-augmented-memory-forensics/
 |-- crossview.py
 |-- evidence_reconstruction.py
 |-- evidence_reconstruction_v2.py
+|-- evidence_reconstruction_v3.py
 |-- validate_detector.py
 |-- final_report.py
 |-- integrate_evidence.py
@@ -241,6 +242,7 @@ ai-augmented-memory-forensics/
 |-- tests/
 |
 |-- requirements.txt
+|-- requirements-lock.txt
 |-- README.md
 |-- .gitignore
 ```
@@ -417,7 +419,7 @@ Run the six synthetic ML pipeline regression tests:
 python -m unittest discover -s tests -p "test_ml_pipeline.py" -v
 ```
 
-In the project's verified run, all 12 heuristic tests and all 6 ML tests passed. The ML tests check training outputs, reproducibility, frozen-model inference, missing-feature rejection, synthetic feature extraction, and base report generation. They do not yet provide dedicated automated coverage of `integrate_evidence.py`.
+In the project's verified run, all 12 heuristic tests and all 6 ML tests passed. The ML tests check training outputs, reproducibility, frozen-model inference, missing-feature rejection, synthetic feature extraction, and base report generation. Four evidence-integration tests and eight V3 reconstruction tests extend this coverage.
 
 Check Python syntax:
 
@@ -476,3 +478,48 @@ The results demonstrate a working forensic investigation pipeline while recogniz
 ## Repository
 
 https://github.com/ibansal3-beep/ai-augmented-memory-forensics
+
+
+## Final Reproducibility Update
+
+### Pinned Dependencies
+
+Install the verified analysis dependencies:
+
+    python -m pip install -r requirements-lock.txt
+    python -m pip check
+
+Fresh-environment installation has not been independently tested.
+
+### Evidence Reconstruction V3
+
+The evidence_reconstruction_v3.py script groups recovered network
+records by kernel offset while preserving original evidence.
+
+Reproduce the V3 transformation without overwriting the original:
+
+    python evidence_reconstruction_v3.py --output reports/redline/evidence_reconstruction_v3_reproduced.json
+
+The reproduced report matched the original parsed JSON content
+exactly for both RedLine findings.
+
+### Final Automated Validation
+
+| Test group | Passed | Total |
+|---|---:|---:|
+| Heuristic rule validation | 12 | 12 |
+| ML pipeline tests | 6 | 6 |
+| Evidence integration tests | 4 | 4 |
+| V3 reconstruction tests | 8 | 8 |
+| **Combined** | **30** | **30** |
+
+Run the complete validation suite:
+
+    python validate_detector.py
+    python -m unittest discover -s tests -v
+
+The V3 tests are implemented in tests/test_evidence_reconstruction.py.
+
+All 30 checks passed in the verified local environment.
+These results do not establish real-world malware detection accuracy
+or independently verified network-object ownership.

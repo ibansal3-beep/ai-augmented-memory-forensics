@@ -4,6 +4,7 @@ __pycache__/
 .venv/
 venv/
 .env
+.pytest_cache/
 
 # Memory images
 *.mem
@@ -19,6 +20,7 @@ venv/
 
 # Trained ML models
 /models/
+*.joblib
 
 # macOS
 .DS_Store
