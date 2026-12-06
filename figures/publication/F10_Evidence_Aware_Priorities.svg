@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="864pt" height="540pt" viewBox="0 0 864 540" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-06T02:42:51.394981</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 540 
+L 864 540 
+L 864 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 464.4 187.92 
+L 469.83 187.92 
+L 469.83 163.44 
+L 464.4 163.44 
+z
+" clip-path="url(#pb66bf2cbfd)" style="fill: #39866c"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 464.4 241.2 
+L 468.02 241.2 
+L 468.02 216.72 
+L 464.4 216.72 
+z
+" clip-path="url(#pb66bf2cbfd)" style="fill: #426ba3"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 464.4 294.48 
+L 482.5 294.48 
+L 482.5 270 
+L 464.4 270 
+z
+" clip-path="url(#pb66bf2cbfd)" style="fill: #b47a32"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 464.4 347.76 
+L 725.04 347.76 
+L 725.04 323.28 
+L 464.4 323.28 
+z
+" clip-path="url(#pb66bf2cbfd)" style="fill: #5b6c7c"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 464.4 401.04 
+L 667.12 401.04 
+L 667.12 376.56 
+L 464.4 376.56 
+z
+" clip-path="url(#pb66bf2cbfd)" style="fill: #7594ac"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 32.4 104.4 
+L 831.6 104.4 
+" clip-path="url(#pb66bf2cbfd)" style="fill: none; stroke: #d3dce4; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 32.4 480.24 
+L 831.6 480.24 
+" clip-path="url(#pb66bf2cbfd)" style="fill: none; stroke: #d3dce4; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 43.2 201.6 
+L 822.24 201.6 
+" clip-path="url(#pb66bf2cbfd)" style="fill: none; stroke: #e2e8ee; stroke-width: 0.7; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 43.2 254.88 
+L 822.24 254.88 
+" clip-path="url(#pb66bf2cbfd)" style="fill: none; stroke: #e2e8ee; stroke-width: 0.7; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_5">
+    <path d="M 43.2 308.16 
+L 822.24 308.16 
+" clip-path="url(#pb66bf2cbfd)" style="fill: none; stroke: #e2e8ee; stroke-width: 0.7; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_6">
+    <path d="M 43.2 361.44 
+L 822.24 361.44 
+" clip-path="url(#pb66bf2cbfd)" style="fill: none; stroke: #e2e8ee; stroke-width: 0.7; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_7">
+    <path d="M 43.2 414.72 
+L 822.24 414.72 
+" clip-path="url(#pb66bf2cbfd)" style="fill: none; stroke: #e2e8ee; stroke-width: 0.7; stroke-linecap: square"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #426ba3" x="32.4" y="28.679375" transform="rotate(-0 32.4 28.679375)">FIGURE 10  /  AI-AUGMENTED MEMORY FORENSICS</text>
+   </g>
+   <g id="text_2">
+    <text style="font-weight: 700; font-size: 23px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #17324d" x="32.4" y="64.666562" transform="rotate(-0 32.4 64.666562)">Five-tier evidence-aware prioritization</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5b6c7c" x="32.4" y="90.43125" transform="rotate(-0 32.4 90.43125)">271 evaluated processes  •  post-hoc review policy  •  no process-level malware labels</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #5b6c7c" transform="translate(32.4 494.859574)">P1–P3 flag 15 candidates; P4 identifies 144 additional evidence-coverage review needs. P5 does not establish benignness. Priority</text>
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #5b6c7c" transform="translate(32.4 507.415113)">is a review ordering, not a probability or severity verdict.</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #17324d" x="41.04" y="131.76" transform="rotate(-0 41.04 131.76)">Tier and decision condition</text>
+   </g>
+   <g id="text_6">
+    <text style="font-weight: 700; font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #17324d" x="464.4" y="131.76" transform="rotate(-0 464.4 131.76)">Process count (linear scale)</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 16px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #39866c" x="43.2" y="180.095" transform="rotate(-0 43.2 180.095)">P1</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #203244" x="92.16" y="178.99125" transform="rotate(-0 92.16 178.99125)">Both signals flag</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #203244" x="741.6" y="178.850625" transform="rotate(-0 741.6 178.850625)">  3  |  1.1%</text>
+   </g>
+   <g id="text_10">
+    <text style="font-weight: 700; font-size: 16px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #426ba3" x="43.2" y="233.375" transform="rotate(-0 43.2 233.375)">P2</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #203244" x="92.16" y="232.27125" transform="rotate(-0 92.16 232.27125)">Rules flag only</text>
+   </g>
+   <g id="text_12">
+    <text style="font-weight: 700; font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #203244" x="741.6" y="232.130625" transform="rotate(-0 741.6 232.130625)">  2  |  0.7%</text>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 16px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #b47a32" x="43.2" y="286.655" transform="rotate(-0 43.2 286.655)">P3</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #203244" x="92.16" y="285.55125" transform="rotate(-0 92.16 285.55125)">ML flags only</text>
+   </g>
+   <g id="text_15">
+    <text style="font-weight: 700; font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #203244" x="741.6" y="285.410625" transform="rotate(-0 741.6 285.410625)"> 10  |  3.7%</text>
+   </g>
+   <g id="text_16">
+    <text style="font-weight: 700; font-size: 16px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5b6c7c" x="43.2" y="339.935" transform="rotate(-0 43.2 339.935)">P4</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #203244" x="92.16" y="338.83125" transform="rotate(-0 92.16 338.83125)">Neither flags; log association insufficient</text>
+   </g>
+   <g id="text_18">
+    <text style="font-weight: 700; font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #203244" x="741.6" y="338.690625" transform="rotate(-0 741.6 338.690625)">144  |  53.1%</text>
+   </g>
+   <g id="text_19">
+    <text style="font-weight: 700; font-size: 16px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #7594ac" x="43.2" y="393.215" transform="rotate(-0 43.2 393.215)">P5</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #203244" x="92.16" y="392.11125" transform="rotate(-0 92.16 392.11125)">Neither flags; log association eligible</text>
+   </g>
+   <g id="text_21">
+    <text style="font-weight: 700; font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #203244" x="741.6" y="391.970625" transform="rotate(-0 741.6 391.970625)">112  |  41.3%</text>
+   </g>
+   <g id="text_22">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #39866c" x="43.2" y="451.44" transform="rotate(-0 43.2 451.44)">Flagged review: 15 / 271 (5.54%)</text>
+   </g>
+   <g id="text_23">
+    <text style="font-weight: 700; font-size: 11.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5b6c7c" x="464.4" y="451.44" transform="rotate(-0 464.4 451.44)">Evidence-coverage review: 144 / 271 (53.14%)</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pb66bf2cbfd">
+   <rect x="0" y="0" width="864" height="540"/>
+  </clipPath>
+ </defs>
+</svg>

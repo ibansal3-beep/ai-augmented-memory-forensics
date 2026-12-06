@@ -86,6 +86,10 @@ Source hashes, capture identity, process identifiers, timestamps and explicit ev
 
 The supervised snapshot classifier is a separate research branch and is not an input to the process-level priority policy.
 
+![End-to-end research framework](figures/publication/F01_Research_Framework.png)
+
+*Current process-level workflow: memory extraction, Sysmon reconstruction, evidence correlation, selected rules, frozen anomaly scoring and hybrid review.*
+
 ## Research datasets
 
 | Dataset | Purpose |
@@ -108,6 +112,10 @@ The datasets serve different research purposes: raw images and corresponding log
 | Trojan evaluation | 2025-02-07 16:37:47 | 133 | `c6c8db2c187607cdb2d8bfd6c7192c316429c84fcdf77e9011e66ac6c86a870c` |
 
 All three images are 4,412,228,315 bytes and use compatible Windows build 22621, 64-bit kernel symbols. Distinct image hashes support capture separation but do not establish statistical independence or different underlying testbeds.
+
+![Experimental design and dataset separation](figures/publication/F02_Experimental_Design.png)
+
+*Three distinct research tracks; snapshot-level classification and process-level prioritization must not be combined into one accuracy result.*
 
 ## Memory and event-log investigation
 
@@ -136,6 +144,14 @@ Log association eligibility covers 43.91% of the evaluation population. Eligibil
 
 Of 271 processes, 130 (47.97%) had a unique identity candidate, and 119 (43.91%) met the parent/lifecycle eligibility policy. The associated event count represents 48.06% of the parsed event population. The remaining events are not necessarily irrelevant or invalid; they are outside the selected association policy. In particular, an Event 25 observation outside this inventory cannot be silently discarded or counted as a negative process-level result.
 
+![Cross-source evidence correlation](figures/publication/F03_Cross_Source_Correlation.png)
+
+*Identity, temporal and lifecycle checks preserve evidence uncertainty.*
+
+![Evidence association coverage](figures/publication/F04_Evidence_Association.png)
+
+*130 unique identity candidates, 119 eligible processes and 121,870 associated events; coverage is not attribution accuracy.*
+
 ## Supervised machine learning: aggregate memory features
 
 The `ml_v2/` experiment operates on snapshot-level aggregate memory features, not individual processes. The consolidated dataset contains 9,631 records. Eight records were quarantined; the remaining records were divided into 5,798 training, 1,948 validation and 1,877 test records using candidate grouping constraints. These constraints reduce observed overlap but do not prove execution independence.
@@ -162,6 +178,14 @@ Confusion matrix: TN = 158, FP = 94, FN = 381, TP = 1,244. The majority baseline
 
 Validation permutation and ablation analysis identified heavy dependence on `pslist.nprocs64bit`, creating a potential environment-specific shortcut. Removing that feature reduced validation balanced accuracy from 79.04% to 70.93%. Duplicate sensitivity was also investigated. Model scores are not calibrated malware probabilities.
 
+![Held-out supervised classification](figures/publication/F05_Supervised_ML_Evaluation.png)
+
+*47-feature Random Forest, 1,877 held-out snapshot records; counts and percentages refer to publisher labels.*
+
+![Feature dependence and ablation](figures/publication/F06_Feature_Dependence_and_Ablation.png)
+
+*Validation permutation importance and refitted ablation results reveal potential dataset-specific shortcuts.*
+
 ### External transfer experiment
 
 A separate Random Forest was trained using three harmonized memory features compatible with the CIC-MalMem-2022 mirror (58,596 records). The full 47-feature internal model was not externally evaluated.
@@ -174,6 +198,10 @@ A separate Random Forest was trained using three harmonized memory features comp
 | Specificity | 37.94% |
 
 The external result is negative: the tested transfer configuration did not outperform the 50% balanced-accuracy baseline at its frozen threshold. Feature-definition differences and dataset shift limit generalization.
+
+![External transfer evaluation](figures/publication/F07_External_Transfer_Evaluation.png)
+
+*Separate three-feature Random Forest, 58,596 external mirror records; weak generalization is a negative result.*
 
 ## Process-level Isolation Forest
 
@@ -218,6 +246,10 @@ The training audit found `path_missing` identical to `command_missing` and `load
 
 Frozen model SHA-256: `4ddbb9750efeb73e92d4181de088d3989c74bd238cb4e47ace158d9679a5c380`.
 
+![Frozen Isolation Forest methodology](figures/publication/F08_Frozen_Isolation_Forest.png)
+
+*Separate reference capture (139 processes), training-only preprocessing, 14 selected features and a fixed threshold applied to 271 evaluation processes without refitting.*
+
 ## Rules-only, ML-only and hybrid comparison
 
 The selected process-level rules baseline is narrower than the complete historical detector:
@@ -237,6 +269,10 @@ The selected process-level rules baseline is narrower than the complete historic
 
 Overlap: 2 rules-exclusive, 10 ML-exclusive, 3 shared, 256 flagged by neither. Jaccard similarity is 0.20. The hybrid union increases candidate coverage threefold relative to the selected rules baseline by design; it does not demonstrate increased detection accuracy.
 
+![Hybrid alert coverage and overlap](figures/publication/F09_Hybrid_Alert_Coverage.png)
+
+*Five selected rule alerts and thirteen ML alerts overlap in three processes; their union contains fifteen candidates. Coverage is not detection accuracy.*
+
 ### Explainable priority policy
 
 | Tier | Condition | Processes |
@@ -251,6 +287,10 @@ The policy was specified after observing the baseline results. P1–P3 constitut
 
 SearchHost was flagged by both methods in both captures. Both PowerShell processes triggered M2 but fell below the anomaly threshold. System and Registry were statistical anomalies in both captures. These observations illustrate complementarity and the potential for ordinary system activity to appear unusual.
 
+![Five evidence-aware priority tiers](figures/publication/F10_Evidence_Aware_Priorities.png)
+
+*The fifteen flagged candidates and 144 additional evidence-coverage review cases are distinguished. P5 does not imply benignness.*
+
 ### Worked example: how the final review queue is produced
 
 | Capture / process | PID | Rule | Anomaly score | Priority | Interpretation |
@@ -263,6 +303,10 @@ SearchHost was flagged by both methods in both captures. Both PowerShell process
 RWX denotes readable, writable and executable memory. M1 and M2 are observed forensic indicators, not verified malware labels. The threshold is 0.5549813452100737. For example, PowerShell remains a review candidate because the union policy preserves M2 regardless of its ML score. SearchHost also appears in the Benign capture, so agreement alone is not sufficient to establish maliciousness.
 
 The hybrid queue contains 15 flagged processes (5.5351% of the population), but another 144 processes require evidence-coverage review. The 256 processes flagged by neither component must not be described as confirmed benign. No precision, recall or accuracy can be calculated for this hybrid experiment without independent process labels.
+
+![Process-level forensic case study](figures/publication/F11_Process_Level_Case_Study.png)
+
+*Four observed processes illustrate shared, rule-only and ML-only signals, including missing evidence and a fixed anomaly threshold.*
 
 ## Robustness: missing-data sensitivity
 
@@ -278,6 +322,10 @@ With the model and threshold unchanged, missing values were alternatively filled
 
 The Memory Compression process had six missing selected features. Its score changed from 0.551571 (median) to 0.557218 (Q25) and 0.560394 (Q75), crossing the fixed threshold. System and Registry remained flagged in both captures under all three scenarios. The incomplete-record stability rate is particularly informative because complete records are unaffected by the imputation substitution by construction.
 
+![Frozen-model missing-data robustness](figures/publication/F12_Missing_Data_Robustness.png)
+
+*270 of 271 flags are stable across the tested training-derived imputations; the only changed flag is the Memory Compression process.*
+
 ## Computational performance
 
 Nine operations were benchmarked with one warm-up and ten measured repetitions each (90 measurements), on one machine using warm-cache processing.
@@ -290,6 +338,10 @@ Nine operations were benchmarked with one warm-up and ten measured repetitions e
 | Hybrid integration | 46.954 | 28.866 |
 
 Combined hybrid integration: mean 75.839 ms, median 74.512 ms, standard deviation 3.777 ms, descriptive P95 81.863 ms. The eight-plugin raw training extraction separately took 145.36 seconds; model fitting took 76.525 ms. Integration uses existing rule and ML artifacts, so it is not raw-memory-to-report latency. Peak memory usage was not measured.
+
+![Stage-level computational performance](figures/publication/F13_Computational_Performance.png)
+
+*Ninety warm-cache measurements characterize individual stages using existing artifacts. Combined integration averages 75.839 ms; this is not end-to-end raw-memory latency.*
 
 ## Major contributions and research conclusions
 
@@ -458,7 +510,13 @@ shasum -a 256 -c reports/reproducibility/final_reproducibility_sha256.txt
 
 The reproducibility summary records a successful observed run. It is not an independently executed test harness. Raw-data reexecution and cross-machine reproduction have not been established.
 
+![Software validation and reproducibility](figures/publication/F14_Software_Validation_and_Reproducibility.png)
+
+*245 unit and regression tests plus 12 synthetic detector cases passed in both same-machine environments using existing experimental artifacts.*
+
 ## Historical experiment
+
+The original `figures/diagrams/` and `figures/screenshots/` directories document historical experiments. Current research figures are in [`figures/publication/`](figures/publication/).
 
 The original RedLine experiment used 100 processes, 17 candidate features and 12 active variable features in its baseline Isolation Forest. Two `oneetx.exe` candidates (PIDs 5480 and 5896) ranked eighth and ninth. A second snapshot was scored without retraining, but its provenance was not independently established. Original trained artifacts could not be recovered during the expanded study; this historical result is retained as reported, not claimed as newly reproduced. Legacy code remains under `ml/` and the root detector and reconstruction scripts. The new capture-separated experiment is not a recreation of the original model.
 

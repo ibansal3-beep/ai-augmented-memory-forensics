@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="864pt" height="540pt" viewBox="0 0 864 540" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-06T02:37:08.359747</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 540 
+L 864 540 
+L 864 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 111.24 282.6 
+L 289.44 282.6 
+L 289.44 177.48 
+L 111.24 177.48 
+z
+" clip-path="url(#peea188d44b)" style="fill: #39866c; opacity: 0.12; stroke: #39866c; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 293.04 282.6 
+L 471.24 282.6 
+L 471.24 177.48 
+L 293.04 177.48 
+z
+" clip-path="url(#peea188d44b)" style="fill: #b64e4e; opacity: 0.12; stroke: #b64e4e; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 111.24 391.32 
+L 289.44 391.32 
+L 289.44 286.2 
+L 111.24 286.2 
+z
+" clip-path="url(#peea188d44b)" style="fill: #b64e4e; opacity: 0.12; stroke: #b64e4e; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 293.04 391.32 
+L 471.24 391.32 
+L 471.24 286.2 
+L 293.04 286.2 
+z
+" clip-path="url(#peea188d44b)" style="fill: #39866c; opacity: 0.12; stroke: #39866c; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 32.4 104.4 
+L 831.6 104.4 
+" clip-path="url(#peea188d44b)" style="fill: none; stroke: #d3dce4; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 32.4 480.24 
+L 831.6 480.24 
+" clip-path="url(#peea188d44b)" style="fill: none; stroke: #d3dce4; stroke-linecap: square"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #426ba3" x="32.4" y="28.679375" transform="rotate(-0 32.4 28.679375)">FIGURE 05  /  AI-AUGMENTED MEMORY FORENSICS</text>
+   </g>
+   <g id="text_2">
+    <text style="font-weight: 700; font-size: 23px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #17324d" x="32.4" y="64.666562" transform="rotate(-0 32.4 64.666562)">Held-out supervised classification</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5b6c7c" x="32.4" y="90.43125" transform="rotate(-0 32.4 90.43125)">47-feature Random Forest  •  BCCC-Mal-NetMemLog-2026  •  1,877 test records</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #5b6c7c" transform="translate(32.4 494.859574)">The model missed 381 malware-labelled records and flagged 94 benign records. High precision is influenced by class prevalence;</text>
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #5b6c7c" transform="translate(32.4 507.415113)">these are snapshot-level labels, not process-level detection results.</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #203244" x="291.24" y="149.04" transform="rotate(-0 291.24 149.04)">Predicted class</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #203244" x="200.34" y="169.2" transform="rotate(-0 200.34 169.2)">Benign</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #203244" x="382.14" y="169.2" transform="rotate(-0 382.14 169.2)">Malware</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #203244" x="100.8" y="233.075312" transform="rotate(-0 100.8 233.075312)">Benign</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 22px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #39866c" x="200.34" y="215.9064" transform="rotate(-0 200.34 215.9064)">158</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #39866c" x="200.34" y="246.348" transform="rotate(-0 200.34 246.348)">62.70%  ·  TN</text>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 700; font-size: 22px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #b64e4e" x="382.14" y="215.9064" transform="rotate(-0 382.14 215.9064)">94</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #b64e4e" x="382.14" y="246.348" transform="rotate(-0 382.14 246.348)">37.30%  ·  FP</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #203244" x="100.8" y="341.795312" transform="rotate(-0 100.8 341.795312)">Malware</text>
+   </g>
+   <g id="text_14">
+    <text style="font-weight: 700; font-size: 22px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #b64e4e" x="200.34" y="324.6264" transform="rotate(-0 200.34 324.6264)">381</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #b64e4e" x="200.34" y="355.068" transform="rotate(-0 200.34 355.068)">23.45%  ·  FN</text>
+   </g>
+   <g id="text_16">
+    <text style="font-weight: 700; font-size: 22px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #39866c" x="382.14" y="324.6264" transform="rotate(-0 382.14 324.6264)">1,244</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #39866c" x="382.14" y="355.068" transform="rotate(-0 382.14 355.068)">76.55%  ·  TP</text>
+   </g>
+   <g id="text_18">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans'; fill: #203244" transform="translate(65.399375 321.959375) rotate(-90)">Dataset label</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 9.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5b6c7c" x="109.44" y="416.330484" transform="rotate(-0 109.44 416.330484)">Percentages normalized within each dataset-label row.</text>
+   </g>
+   <g id="text_20">
+    <text style="font-weight: 700; font-size: 23px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #17324d" x="514.8" y="169.396406" transform="rotate(-0 514.8 169.396406)">69.63%</text>
+   </g>
+   <g id="text_21">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5b6c7c" x="514.8" y="191.238281" transform="rotate(-0 514.8 191.238281)">Balanced accuracy</text>
+   </g>
+   <g id="text_22">
+    <text style="font-weight: 700; font-size: 23px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #17324d" x="692.64" y="169.396406" transform="rotate(-0 692.64 169.396406)">74.69%</text>
+   </g>
+   <g id="text_23">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5b6c7c" x="692.64" y="191.238281" transform="rotate(-0 692.64 191.238281)">Accuracy</text>
+   </g>
+   <g id="text_24">
+    <text style="font-weight: 700; font-size: 23px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #17324d" x="514.8" y="242.116406" transform="rotate(-0 514.8 242.116406)">76.55%</text>
+   </g>
+   <g id="text_25">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5b6c7c" x="514.8" y="263.958281" transform="rotate(-0 514.8 263.958281)">Malware recall</text>
+   </g>
+   <g id="text_26">
+    <text style="font-weight: 700; font-size: 23px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #17324d" x="692.64" y="242.116406" transform="rotate(-0 692.64 242.116406)">62.70%</text>
+   </g>
+   <g id="text_27">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5b6c7c" x="692.64" y="263.958281" transform="rotate(-0 692.64 263.958281)">Benign specificity</text>
+   </g>
+   <g id="text_28">
+    <text style="font-weight: 700; font-size: 23px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #17324d" x="514.8" y="314.836406" transform="rotate(-0 514.8 314.836406)">0.7758</text>
+   </g>
+   <g id="text_29">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5b6c7c" x="514.8" y="336.678281" transform="rotate(-0 514.8 336.678281)">ROC-AUC</text>
+   </g>
+   <g id="text_30">
+    <text style="font-weight: 700; font-size: 23px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #17324d" x="692.64" y="314.836406" transform="rotate(-0 692.64 314.836406)">0.9539</text>
+   </g>
+   <g id="text_31">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5b6c7c" x="692.64" y="336.678281" transform="rotate(-0 692.64 336.678281)">Average precision</text>
+   </g>
+   <g id="text_32">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; fill: #5b6c7c" transform="translate(514.8 363.894922)">Majority baseline: 50% balanced accuracy</text>
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; fill: #5b6c7c" transform="translate(514.8 378.72)">86.57% accuracy / malware prevalence</text>
+   </g>
+   <g id="text_33">
+    <text style="font-weight: 700; font-size: 11.4px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #17324d" x="39.6" y="457.2" transform="rotate(-0 39.6 457.2)">Frozen validation-selected score threshold: 0.856667  •  Scores are not calibrated probabilities.</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="peea188d44b">
+   <rect x="0" y="0" width="864" height="540"/>
+  </clipPath>
+ </defs>
+</svg>
