@@ -2,6 +2,7 @@
 __pycache__/
 *.py[cod]
 .venv/
+.venv-*/
 venv/
 .env
 .env.*
@@ -9,33 +10,23 @@ venv/
 .mypy_cache/
 .coverage
 htmlcov/
-*.egg-info/
 
-# Memory images
+# Raw memory images
 *.mem
 *.raw
 *.dmp
 *.vmem
-*.vmsn
 *.vmss
-*.aff4
+*.vmsn
 
 # Windows forensic evidence
 *.evtx
-*.evt
 
-# Incomplete downloads and extractions
-*.part
-*.tmp
-
-# Forensic datasets and outputs
+# Datasets and generated outputs
 /datasets/
 /results/
 /reports/
 /logs/
-
-# External reference repositories
-/references/feature_extractors/
 
 # Trained ML models
 /models/
@@ -43,21 +34,11 @@ htmlcov/
 *.pkl
 *.pickle
 
-# Compressed datasets
-*.zip
-*.7z
-*.tar
-*.tar.gz
-
-# IDE files
-.vscode/
-.idea/
+# Incomplete downloads and backups
+*.part
+*.bak
+*.tmp
 
 # macOS
 .DS_Store
 .AppleDouble
-._*
-
-# Windows
-Thumbs.db
-Desktop.ini

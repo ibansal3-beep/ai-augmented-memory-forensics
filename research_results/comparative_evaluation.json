@@ -1,0 +1,54 @@
+{
+  "experiment": "capture_separated_hybrid_v1",
+  "evaluation_unit": "process_within_capture",
+  "training_processes": 139,
+  "evaluation_captures": 2,
+  "evaluation_processes": 271,
+  "counts": {
+    "rules_flagged": 5,
+    "ml_flagged": 13,
+    "hybrid_flagged": 15,
+    "both": 3,
+    "rules_exclusive": 2,
+    "ml_exclusive": 10,
+    "neither": 256,
+    "log_eligible": 119,
+    "processes": 271
+  },
+  "priority_distribution": {
+    "P1": 3,
+    "P2": 2,
+    "P3": 10,
+    "P4": 144,
+    "P5": 112
+  },
+  "rules_flagged_percent": 1.845018450184502,
+  "ml_flagged_percent": 4.797047970479705,
+  "hybrid_flagged_percent": 5.535055350553505,
+  "hybrid_to_rules_alert_ratio": 3.0,
+  "additional_candidates_over_rules": 10,
+  "additional_candidates_over_ml": 2,
+  "rule_alert_retention_percent": 100.0,
+  "ml_alert_retention_percent": 100.0,
+  "alert_jaccard_similarity": 0.2,
+  "log_association_percent": 43.91143911439114,
+  "source_sha256": {
+    "benign": "80143fcc0e193901b90c2103de4e096c2146fead80849562342c0f8febaffd85",
+    "trojan": "754e790086e3ffc778e05c6be57d27e856394b7b7ffc278654f2967ba18455c9"
+  },
+  "hybrid_reports_reproduced": true,
+  "independent_ground_truth_verified": false,
+  "classification_accuracy_calculated": false,
+  "priority_policy_posthoc": true,
+  "limitations": [
+    "Single reference training capture.",
+    "Evaluation captures previously inspected.",
+    "Capture independence not established.",
+    "Process-level ground truth unavailable.",
+    "Selected rule coverage is not exhaustive.",
+    "Hybrid union increases alert coverage by design.",
+    "Alert coverage does not establish detection benefit.",
+    "Unassociated log findings require separate review.",
+    "No blinded analyst comparison performed."
+  ]
+}
