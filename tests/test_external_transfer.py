@@ -20,6 +20,23 @@ class TestExternalTransfer(unittest.TestCase):
             cls.base / "external_validation/transfer_model"
         )
 
+        required = [
+            cls.output / "transfer_training_results.json",
+            cls.output / "external_evaluation_results.json",
+            cls.output / "external_predictions.csv",
+            cls.output / "transfer_random_forest.joblib",
+            cls.base / "models/random_forest.joblib",
+            Path("datasets/CIC-MalMem-2022/mirror/MalMem2022.csv")
+        ]
+
+        missing = [str(p) for p in required if not p.is_file()]
+
+        if missing:
+            raise unittest.SkipTest(
+                "Local external transfer artifacts unavailable: "
+                + ", ".join(missing)
+            )
+
         cls.training = json.loads(
             (cls.output / "transfer_training_results.json")
             .read_text()
