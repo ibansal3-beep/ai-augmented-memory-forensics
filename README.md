@@ -516,7 +516,7 @@ The reproducibility summary records a successful observed run. It is not an inde
 
 ## Historical experiment
 
-The original `figures/diagrams/` and `figures/screenshots/` directories document historical experiments. Current research figures are in [`figures/publication/`](figures/publication/).
+All 14 current research figures are available in [`figures/publication/`](figures/publication/) in high-resolution PNG and vector SVG formats.
 
 The original RedLine experiment used 100 processes, 17 candidate features and 12 active variable features in its baseline Isolation Forest. Two `oneetx.exe` candidates (PIDs 5480 and 5896) ranked eighth and ninth. A second snapshot was scored without retraining, but its provenance was not independently established. Original trained artifacts could not be recovered during the expanded study; this historical result is retained as reported, not claimed as newly reproduced. Legacy code remains under `ml/` and the root detector and reconstruction scripts. The new capture-separated experiment is not a recreation of the original model.
 
