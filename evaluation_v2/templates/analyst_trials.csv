@@ -1,0 +1,1 @@
+trial_id,analyst_id,case_id,method,order,started_utc,finished_utc,active_review_seconds,processing_seconds,correct_findings,false_findings,missed_findings,inconclusive_findings,notes

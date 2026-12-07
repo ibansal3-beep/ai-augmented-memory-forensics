@@ -566,3 +566,152 @@ These files provide supporting numerical evidence for
 the research findings described above. They are aggregate
 summaries, not independently verified malware labels
 or a complete raw-evidence reproduction package.
+
+---
+
+## Evaluation V2: Research Extensions
+
+Evaluation V2 extends the original AI-augmented memory
+forensics framework in response to peer feedback while
+preserving the historical forensic pipeline.
+
+### Research Contributions
+
+| Research objective | Implementation |
+|---|---|
+| Build a real evaluation set | Integrity-verified snapshot dataset and grouped held-out partitions |
+| Evaluate ML properly | Four-model comparison, confidence intervals and paired statistical analysis |
+| Model uncertainty | Calibration auditing, evidence sufficiency and pre-inference abstention |
+| Harden against attackers | Controlled tampering tests, integrity verification and missing-evidence safeguards |
+| Demonstrate practical value | Historical workflow reproduction, investigation prioritization and computational benchmarking |
+
+### Dataset and Evaluation
+
+- 8,632 dataset files integrity-verified.
+- 7,835 cleaned snapshot observations.
+- 4,700 training observations.
+- 1,555 validation observations.
+- 1,580 held-out test observations.
+- Nine dataset categories.
+- Conservative grouped partitioning.
+- Frozen models and validation-selected thresholds.
+
+### Held-Out ML Performance
+
+| Model | ROC-AUC | Balanced Accuracy |
+|---|---:|---:|
+| Majority baseline | 0.50000 | 50.00% |
+| Logistic Regression | 0.80882 | 74.16% |
+| Isolation Forest | 0.63576 | 60.43% |
+| Random Forest | 0.83113 | 76.43% |
+
+Random Forest achieved the highest observed ROC-AUC.
+
+A paired group-bootstrap analysis using 5,000 replicates
+supported higher ROC-AUC relative to Isolation Forest
+and the majority baseline. Its advantage over Logistic
+Regression remained inconclusive.
+
+These results concern snapshot-level classification,
+not independently verified process-level malware detection.
+
+### Uncertainty-Aware Forensic Inference
+
+The guarded process inference component assesses evidence
+completeness before permitting machine learning inference.
+
+Insufficient evidence produces an explicit abstention
+rather than an unsupported anomaly score.
+
+Historical evaluation results:
+
+| Measurement | Result |
+|---|---:|
+| Process records evaluated | 271 |
+| Processes scored | 253 |
+| Processes withheld from scoring | 18 |
+| Historical alerts retained | 15/15 |
+| Immediate investigation alerts | 11 |
+| Historical alerts routed to evidence recovery | 4 |
+
+The immediate investigation queue decreased by 26.67%.
+
+This is a prioritization result, not a demonstrated
+reduction in total analyst workload or false positives.
+
+### Robustness and Integrity
+
+- 88 snapshot robustness experiments.
+- 88 snapshot uncertainty experiments.
+- 10/10 controlled integrity and tampering checks passed.
+- 14/14 pre-inference defensive checks passed.
+- 12/12 integrated workflow checks passed.
+
+The integrity safeguards assume trusted reference
+fingerprints and do not independently authenticate
+evidence acquisition provenance.
+
+### Software Validation
+
+The final expanded local regression suite completed:
+
+| Measurement | Result |
+|---|---:|
+| Tests passed | 279/279 |
+| Failures | 0 |
+| Errors | 0 |
+| Skipped | 0 |
+| Execution time | 5.992 seconds |
+
+These results were obtained with the required historical
+experimental artifacts installed.
+
+Artifact-dependent tests may be skipped in a clean
+public checkout without the corresponding local data.
+
+### Research Documentation
+
+- [Evaluation V2 overview](evaluation_v2/README.md)
+- [Consolidated experimental results](evaluation_v2/EXPERIMENTAL_RESULTS.md)
+- [Reproducibility guide](evaluation_v2/REPRODUCIBILITY.md)
+- [Proposed analyst evaluation protocol](evaluation_v2/ANALYST_EVALUATION_PROTOCOL.md)
+- [Research limitations](evaluation_v2/LIMITATIONS.md)
+
+### Reproducibility Environments
+
+The snapshot experiments used Python 3.12.7.
+
+The historical process evaluation used Python 3.9.6.
+
+Version-pinned dependency specifications:
+
+- [Snapshot evaluation requirements](requirements-snapshot-repro.txt)
+- [Historical process evaluation requirements](requirements-repro.txt)
+
+Run regression tests from the repository root:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+Historical script reconstruction candidates require
+semantic and execution-path review before use.
+
+Independent clean-environment reproduction remains
+unverified.
+
+### Research Scope and Limitations
+
+Independent process-level ground truth, externally
+validated generalization of the new models and measured
+human analyst time savings remain outstanding.
+
+Execution grouping is provisional, and evidence
+completeness thresholds require independent confirmation.
+
+Expanded detection coverage and additional operating
+systems were intentionally excluded from Evaluation V2.
+
+Raw memory images, private forensic evidence, generated
+prediction records and trained model binaries are
+excluded from public distribution by default.

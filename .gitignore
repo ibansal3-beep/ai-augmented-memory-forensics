@@ -42,3 +42,33 @@ htmlcov/
 # macOS
 .DS_Store
 .AppleDouble
+
+
+# Evaluation v2 local research artifacts
+
+# Raw command history and environment exports
+/evaluation_v2/reproduction_scripts/history_*.txt
+/evaluation_v2/reproduction_scripts/recovery_summary*.json
+/evaluation_v2/environments/
+
+# Historical forensic evidence
+/evaluation_v2/process_evaluation/historical_reproduction/
+
+# Exclude generated experimental outputs by default
+/evaluation_v2/**/*.csv
+/evaluation_v2/**/*.npz
+/evaluation_v2/**/*.npy
+/evaluation_v2/**/*.json
+/evaluation_v2/**/*.log
+/evaluation_v2/**/*.joblib
+/evaluation_v2/**/*.pkl
+/evaluation_v2/**/*.pickle
+
+# Explicitly permitted evaluation templates
+!/evaluation_v2/templates/*.csv
+
+# Reviewed aggregate summaries may be added
+# individually after publication inspection.
+
+# Unverified historical script reconstructions
+/evaluation_v2/reproduction_scripts/

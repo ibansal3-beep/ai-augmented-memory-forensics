@@ -1,0 +1,4 @@
+role,capture_time,process_count,image_sha256,publisher_capture_label
+reference,2025-02-14T21:19:46Z,139,27e2d30d89cd341f65d8339de07a6672c8971f9b7df805105d96b79a57923bba,benign
+evaluation,2025-02-14T21:54:45Z,138,81d87020b24928baf903f100b8decd949af442b81f36d7d752518fba86fcd001,benign
+evaluation,2025-02-07T16:37:47Z,133,c6c8db2c187607cdb2d8bfd6c7192c316429c84fcdf77e9011e66ac6c86a870c,malicious

@@ -1,0 +1,10 @@
+# Python 3.12.7
+# Core snapshot evaluation dependencies
+numpy==1.26.4
+pandas==2.2.2
+scikit-learn==1.5.1
+joblib==1.4.2
+scipy==1.13.1
+matplotlib==3.9.2
+python-evtx==0.8.1
+hexdump==3.3
