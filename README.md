@@ -2,7 +2,7 @@
 
 **Explainable Windows forensic investigation using memory artifacts, event logs, machine learning and evidence-aware review prioritization.**
 
-Team KIRB | Forensic Computing Project
+Team KIRB | Ishita, Ryan, Keenan 
 
 ## Overview
 
