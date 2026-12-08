@@ -1,548 +1,349 @@
 # AI-Augmented Memory Forensics
 
-**Explainable Windows forensic investigation using Volatility 3, event-log reconstruction, machine learning, evidence correlation, and uncertainty-aware review prioritization.**
+An explainable, evidence-aware Windows memory forensics framework combining **Volatility 3, Python, Sysmon, deterministic forensic rules, and machine learning** to support suspicious-process investigation and forensic triage.
+
+![Python](https://img.shields.io/badge/Python-3.9%20%7C%203.12-blue)
+![Platform](https://img.shields.io/badge/Platform-Windows%20Forensics-blue)
+![Volatility](https://img.shields.io/badge/Volatility-3-orange)
+![Machine Learning](https://img.shields.io/badge/ML-scikit--learn-green)
+![Research](https://img.shields.io/badge/Type-Academic%20Research-lightgrey)
 
 ---
 
 ## Overview
 
-This project develops an evidence-aware forensic investigation framework that combines Windows memory analysis, event-log reconstruction, deterministic forensic indicators, statistical anomaly detection, and provenance-sensitive evidence correlation.
+Memory forensic investigations involve examining processes, command-line arguments, loaded libraries, memory regions, network objects, and other volatile system artifacts.
 
-The framework is designed to assist investigators in identifying potentially suspicious processes, reconstructing supporting evidence, and prioritizing investigative review without automatically treating statistical anomalies or suspicious indicators as confirmed malicious activity.
+Although tools such as Volatility 3 recover these artifacts, investigators must still determine which observations are suspicious, how they relate to one another, and whether sufficient evidence exists to support a conclusion.
 
-The project comprises three complementary research stages:
+This project addresses these challenges by integrating:
 
-1. **Foundational memory forensics:** Suspicious-process detection, evidence reconstruction, temporal validation, and exploratory anomaly ranking.
-2. **Hybrid forensic investigation:** Cross-source memory and Sysmon correlation, capture-separated Isolation Forest inference, and explainable investigative prioritization.
-3. **Evaluation V2:** Grouped snapshot-level classification, statistical model comparison, uncertainty assessment, evidence sufficiency, controlled integrity testing, and guarded forensic inference.
+- Automated memory artifact analysis.
+- Explainable suspicious-process detection.
+- Process-centered evidence reconstruction.
+- Windows Sysmon event-log analysis.
+- Cross-source evidence correlation.
+- Machine-learning-based anomaly detection.
+- Hybrid investigative prioritization.
+- Evidence sufficiency and integrity verification.
 
-Process-level anomaly detection and snapshot-level malware classification are distinct analytical tasks. Their results must not be interpreted as a single malware detection accuracy measurement.
+The framework is designed to **support forensic investigation rather than replace analyst judgment**.
 
----
+A suspicious indicator or statistical anomaly is treated as an investigative lead, not a confirmed malware finding.
 
 ## Table of Contents
 
-- [Motivation and Research Objectives](#motivation-and-research-objectives)
-- [Key Research Results](#key-research-results)
+- [Research Motivation](#research-motivation)
+- [Key Features](#key-features)
 - [System Architecture](#system-architecture)
 - [Research Datasets](#research-datasets)
-- [Foundational Memory Forensics](#foundational-memory-forensics)
-- [Memory and Event-Log Investigation](#memory-and-event-log-investigation)
-- [Process-Level Isolation Forest](#process-level-isolation-forest)
-- [Hybrid Forensic Prioritization](#hybrid-forensic-prioritization)
-- [Intermediate Snapshot Classification](#intermediate-snapshot-classification)
-- [External Transfer Evaluation](#external-transfer-evaluation)
+- [Forensic Investigation](#forensic-investigation)
+- [Process-Level Anomaly Detection](#process-level-anomaly-detection)
+- [Hybrid Investigation Results](#hybrid-investigation-results)
+- [Snapshot-Level Classification](#snapshot-level-classification)
 - [Evaluation V2](#evaluation-v2)
-- [Uncertainty and Evidence Sufficiency](#uncertainty-and-evidence-sufficiency)
-- [Controlled Integrity Evaluation](#controlled-integrity-evaluation)
-- [Computational Performance](#computational-performance)
-- [Software Validation and Reproducibility](#software-validation-and-reproducibility)
+- [Evidence-Aware Inference](#evidence-aware-inference)
+- [Performance](#performance)
+- [Validation and Reproducibility](#validation-and-reproducibility)
 - [Repository Structure](#repository-structure)
 - [Installation](#installation)
-- [Running the Expanded Experiment](#running-the-expanded-experiment)
-- [Published Experimental Results](#published-experimental-results)
-- [Major Research Contributions](#major-research-contributions)
-- [Limitations and Future Work](#limitations-and-future-work)
+- [Usage](#usage)
+- [Research Results](#research-results)
+- [Limitations](#limitations)
+- [Future Work](#future-work)
 - [References](#references)
-- [Conclusion](#conclusion)
 
 ---
 
-## Motivation and Research Objectives
+## Research Motivation
 
-Memory forensics provides access to volatile evidence that may not be recoverable through conventional disk-based investigation. Such evidence includes running processes, loaded libraries, executable paths, command-line arguments, memory mappings, handles, and recovered network objects.
+Traditional memory forensic investigations often require manual examination of multiple artifact sources.
 
-However, individual memory artifacts do not necessarily establish malicious behavior. Legitimate Windows processes can exhibit unusual resource consumption, private executable memory, or statistically anomalous characteristics.
+This introduces several challenges:
 
-Windows event logs provide complementary behavioral and temporal context, but their coverage may be incomplete. Process identifier reuse, ambiguous timestamps, missing artifacts, and inconsistent evidence can introduce unsupported associations.
-
-Traditional forensic workflows also require investigators to manually reconcile multiple independent artifact sources.
-
-This project addresses the following research question:
-
-> How can deterministic forensic reasoning and statistical anomaly detection be integrated to support explainable, evidence-aware investigative prioritization while preserving provenance and uncertainty?
-
-### Research Challenges
-
-| Research challenge | Proposed approach |
+| Research challenge | Proposed solution |
 |---|---|
-| Fragmented forensic artifacts | Structured artifact normalization and process-centered evidence reconstruction |
-| Process identity ambiguity | PID, process-name, timestamp, parent, and lifecycle validation |
-| Limited deterministic detection coverage | Complement rule-based indicators with anomaly detection |
-| Missing process-level ground truth | Separate unsupervised process prioritization from supervised snapshot classification |
-| Dataset leakage | Conservative grouped train, validation, and test partitions |
-| Class imbalance | Balanced accuracy, class-specific metrics, and comparative evaluation |
-| Missing forensic evidence | Explicit completeness assessment and guarded inference |
-| Modified research artifacts | SHA-256 manifests and integrity verification |
-| Uncertain model predictions | Calibration auditing and explicit abstention |
-| Practical investigative utility | Review-priority analysis and computational benchmarking |
+| Fragmented forensic evidence | Process-centered evidence reconstruction |
+| Ambiguous process identity | Identity, timestamp, and lifecycle validation |
+| Limited rule-based detection coverage | Complementary statistical anomaly detection |
+| Missing process-level malware labels | Unsupervised process prioritization |
+| Dataset leakage and class imbalance | Grouped evaluation and balanced performance metrics |
+| Incomplete forensic evidence | Evidence-sufficiency checks and abstention |
+| Modified research artifacts | SHA-256 integrity verification |
 
-### Research Objectives
+The central research question is:
 
-1. Extract and normalize heterogeneous Windows memory artifacts.
-2. Implement transparent and explainable suspicious-process detection.
-3. Reconstruct process-centered evidence using identity and temporal checks.
-4. Correlate memory-derived evidence with available Windows event logs.
-5. Evaluate complementary process-level anomaly detection.
-6. Compare alternative snapshot-level machine-learning models.
-7. Reduce identifiable dataset leakage through grouped evaluation.
-8. Quantify statistical uncertainty in model comparisons.
-9. Evaluate missing-evidence behavior and integrity safeguards.
-10. Assess computational feasibility and preserve reproducible research artifacts.
+> How can machine learning complement deterministic forensic analysis while preserving explainability, evidence provenance, and uncertainty?
 
-### Connection to Fossil Research
+### Research Background
 
-The assigned research paper, *An OS-agnostic Approach to Memory Forensics*, introduces Fossil, a framework that recovers meaningful memory structures through pointer topology and supports seed-based and seedless investigation.
+The project is conceptually motivated by the research paper [An OS-agnostic Approach to Memory Forensics (Fossil)](https://www.ndss-symposium.org/ndss-paper/an-os-agnostic-approach-to-memory-forensics/).
 
-This project adopts the conceptual importance of structural relationships and investigative prioritization.
+Fossil emphasizes structural relationships and investigative prioritization during memory analysis.
 
-However, the two approaches operate at different analytical levels.
+This project applies similar conceptual principles to the interpretation of Windows forensic artifacts extracted using Volatility 3.
 
-| Dimension | Fossil | This project |
-|---|---|---|
-| Primary purpose | Memory structure recovery | Interpretation and prioritization of recovered evidence |
-| Structural reasoning | Pointer topology | Process relationships and cross-source evidence |
-| Extraction approach | OS-agnostic structure recovery | Windows-specific Volatility 3 extraction |
-| Investigation guidance | Seed-based and seedless analysis | Deterministic rules and anomaly-assisted review |
-| Evaluation focus | Structure recovery | Evidence correlation, prioritization, classification, and reliability |
-
-The project does not reproduce Fossil's memory recovery algorithms or claim operating-system-independent forensic extraction.
+It does not reproduce Fossil's memory recovery algorithms or claim operating-system-independent extraction.
 
 ---
 
-## Key Research Results
+## Key Features
 
-### Process-Level Forensic Investigation
+### Forensic Analysis
 
-| Measurement | Result |
-|---|---:|
-| Expanded raw memory captures | 3 |
-| Process records across expanded captures | 410 |
-| Reference training processes | 139 |
-| Evaluation processes | 271 |
-| Selected process features | 14 |
-| Parsed Sysmon records | 253,576 |
-| Associated Sysmon events | 121,870 |
-| Log-eligible processes | 119 |
-| Processes flagged by selected rules | 5 |
-| Processes flagged by frozen ML | 13 |
-| Shared rule and ML alerts | 3 |
-| Rules-exclusive alerts | 2 |
-| ML-exclusive alerts | 10 |
-| Hybrid review candidates | 15 |
-| Hybrid flagged process proportion | 5.5351% |
-| Anomaly flag stability across tested imputations | 99.63% |
+- Windows memory artifact extraction using Volatility 3.
+- Explainable forensic detection rules.
+- Process hierarchy and execution-context analysis.
+- Process-centered evidence reconstruction.
+- Temporal consistency validation.
+- Recovered kernel-offset grouping.
+- Sysmon behavioral event analysis.
+- Cross-source evidence correlation.
 
-### Evaluation V2
+### Machine Learning
 
-| Measurement | Result |
-|---|---:|
-| Integrity-verified dataset files | 8,632 |
-| Original snapshot CSV observations | 8,629 |
-| Cleaned snapshot observations | 7,835 |
-| Training observations | 4,700 |
-| Validation observations | 1,555 |
-| Held-out test observations | 1,580 |
-| Random Forest ROC-AUC | 0.83113 |
-| Random Forest balanced accuracy | 76.43% |
-| Paired group-bootstrap replicates | 5,000 |
-| Guarded process observations scored | 253 |
-| Guarded process observations withheld | 18 |
-| Immediate guarded review candidates | 11 |
-| Historical alerts routed to evidence recovery | 4 |
+- Isolation Forest process anomaly detection.
+- Capture-separated reference training and evaluation.
+- Frozen feature schemas and inference thresholds.
+- Random Forest snapshot classification.
+- Logistic Regression and baseline comparisons.
+- Grouped train, validation, and test partitions.
+- Statistical confidence intervals and paired model comparisons.
 
-### Software and Research Integrity
+### Evidence Reliability
 
-| Measurement | Result |
-|---|---:|
-| Foundational software checks | 30/30 |
-| Historical expanded software checks | 257/257 |
-| Final recorded local regression tests | 279/279 |
-| Latest independent successful regression entries | 269 |
-| Latest independent assertion failures | 2 |
-| Latest independent import errors | 1 |
-| Latest independent skipped classes | 0 |
-| Registered research files independently checked | 334/334 |
-| Parsed Sysmon records independently checked | 253,576 |
+- SHA-256 integrity verification.
+- Explicit missing-evidence representation.
+- Evidence-sufficiency assessment.
+- Guarded machine-learning inference.
+- Explicit abstention when evidence is insufficient.
+- Controlled integrity and tampering experiments.
 
-The hybrid union demonstrates complementary investigative coverage rather than independently validated malware detection superiority.
+### Research Validation
 
-The snapshot-level results concern publisher-labelled aggregate memory observations and must not be transferred to individual processes.
+- Synthetic forensic detection tests.
+- Automated regression testing.
+- Missing-feature sensitivity analysis.
+- Computational performance benchmarks.
+- Preserved experimental results and reproducibility documentation.
 
 ---
 
 ## System Architecture
 
-The framework operates above the forensic artifact extraction layer.
-
 ```text
-Windows Memory Image                  Windows EVTX / Sysmon
-        |                                      |
-        v                                      v
-Volatility 3 Extraction             Event Parsing and Reconstruction
-        |                                      |
-        v                                      v
-Memory Artifact Normalization       Event Identity and Time Normalization
-        |                                      |
-        +------------------+-------------------+
-                           |
-                           v
-             Cross-Source Evidence Correlation
-                           |
-             Identity / Temporal / Lifecycle
-                       Validation
-                           |
-                           v
-              Process-Centered Evidence
-                           |
-          +----------------+----------------+
-          |                                 |
-          v                                 v
-Deterministic Forensic Rules       Numerical Process Features
-          |                                 |
-          |                       Evidence Sufficiency Check
-          |                                 |
-          v                                 v
-Explainable Rule Indicators        Frozen Isolation Forest
-          |                                 |
-          |                      Score or Explicit Abstention
-          |                                 |
-          +----------------+----------------+
-                           |
-                           v
-                Hybrid Review Prioritization
-                           |
-                           v
-              Analyst Investigation and Review
+Windows Memory Image          Windows Event Logs
+        |                             |
+        v                             v
+Volatility 3 Extraction       Sysmon Reconstruction
+        |                             |
+        +-------------+---------------+
+                      |
+                      v
+           Evidence Correlation
+                      |
+           Identity and Temporal
+                 Validation
+                      |
+                      v
+         Process-Centered Evidence
+                      |
+          +-----------+-----------+
+          |                       |
+          v                       v
+   Forensic Rules         Process Features
+          |                       |
+          |                Isolation Forest
+          |                       |
+          +-----------+-----------+
+                      |
+                      v
+           Hybrid Prioritization
+                      |
+                      v
+           Analyst Evidence Review
 ```
 
-The evidence-sufficiency stage represents the experimental guarded extension evaluated in Evaluation V2. It is not enabled by default in every historical execution entry point.
+![Research framework](figures/publication/F01_Research_Framework.png)
 
-![End-to-end research framework](figures/publication/F01_Research_Framework.png)
+### Investigation Workflow
 
-*Figure 1. Historical integrated process-level research framework.*
+1. Preserve original memory images and event-log evidence.
+2. Extract structured forensic artifacts.
+3. Normalize process identifiers, paths, and timestamps.
+4. Correlate compatible memory and event-log observations.
+5. Evaluate explainable forensic rules.
+6. Generate numerical process features.
+7. Apply a frozen anomaly detection model.
+8. Combine rule-based and statistical findings.
+9. Present supporting evidence and investigative priorities.
 
-### Workflow
-
-1. **Evidence acquisition and preservation**
-
-   Record source identity, capture time, file size, and SHA-256 fingerprints. Preserve original evidence separately from generated analytical outputs.
-
-2. **Artifact extraction**
-
-   Use Volatility 3 to recover memory artifacts and parse available Windows event logs into structured event records.
-
-3. **Normalization**
-
-   Normalize process identifiers, names, executable paths, timestamps, and recovered object offsets.
-
-4. **Evidence correlation**
-
-   Associate compatible memory and event-log observations using process identity, temporal consistency, parent relationships, and lifecycle validation.
-
-5. **Deterministic forensic analysis**
-
-   Evaluate explicit indicators and retain the underlying evidence responsible for each finding.
-
-6. **Numerical feature extraction**
-
-   Transform process observations into a selected numerical feature representation while retaining missingness information.
-
-7. **Anomaly inference**
-
-   Apply a frozen Isolation Forest model trained on a separate reference capture.
-
-8. **Guarded inference**
-
-   In the experimental guarded workflow, assess evidence completeness before allowing ML scoring.
-
-9. **Hybrid prioritization**
-
-   Combine independent rule findings and eligible anomaly scores into explainable investigative priorities.
-
-10. **Reporting and analyst review**
-
-    Present supporting artifacts, uncertainty, and provenance without automatically declaring an observation malicious.
-
-### Separation of Analytical Tasks
-
-The project maintains two distinct machine-learning branches:
-
-| Analytical branch | Prediction unit | Purpose |
-|---|---|---|
-| Process-level Isolation Forest | Individual recovered process | Statistical anomaly prioritization |
-| Snapshot-level classification | Aggregate memory snapshot | Classification against publisher-provided dataset labels |
-
-The supervised snapshot classifier is not an input to the historical process-priority policy.
+Evaluation V2 additionally introduces experimental evidence-sufficiency checks before machine-learning inference.
 
 ---
 
 ## Research Datasets
 
-| Dataset | Research purpose |
+| Dataset | Purpose |
 |---|---|
-| CyberDefenders RedLine | Foundational suspicious-process detection and evidence reconstruction |
-| Historical WinDump | Exploratory frozen-model transfer |
-| BCCC-MalMem-SnapLog-2025 | Raw memory and Windows event-log investigation |
-| BCCC-Mal-NetMemLog-2026 | Aggregate memory snapshot classification and Evaluation V2 |
-| CIC-MalMem-2022 | Exploratory external transfer using a third-party mirror |
+| CyberDefenders RedLine | Foundational forensic investigation |
+| Historical WinDump | Exploratory frozen-model inference |
+| BCCC-MalMem-SnapLog-2025 | Memory and event-log correlation |
+| BCCC-Mal-NetMemLog-2026 | Snapshot-level machine-learning evaluation |
+| CIC-MalMem-2022 | Exploratory external transfer evaluation |
 
-The datasets support different research questions and are not pooled into one training population.
+### Expanded Memory Investigation
 
-Publisher-provided capture or snapshot labels are not automatically assigned to individual processes.
-
-The equivalence of the CIC-MalMem-2022 third-party mirror to the original publisher dataset has not been independently authenticated.
-
-### Expanded Raw Capture Inventory
-
-| Capture role | Capture timestamp (UTC) | Processes |
+| Capture | Role | Processes |
 |---|---|---:|
-| Benign training | 2025-02-14 21:19:46 | 139 |
-| Benign evaluation | 2025-02-14 21:54:45 | 138 |
-| Trojan evaluation | 2025-02-07 16:37:47 | 133 |
+| Benign reference | Training | 139 |
+| Benign capture | Evaluation | 138 |
+| Trojan capture | Evaluation | 133 |
+| Total | | 410 |
 
-All three expanded images are recorded as 4,412,228,315 bytes and use compatible Windows build 22621, 64-bit kernel symbols.
+The reference training capture is separate from the two evaluation captures.
 
-### Registered Memory Image Fingerprints
+The publisher-provided labels describe captures or snapshots, not every individual process contained within them.
 
-**Benign training**
+![Experimental design](figures/publication/F02_Experimental_Design.png)
 
-```text
-27e2d30d89cd341f65d8339de07a6672c8971f9b7df805105d96b79a57923bba
-```
+### Experimental Separation
 
-**Benign evaluation**
+The project maintains two distinct analytical tasks:
 
-```text
-81d87020b24928baf903f100b8decd949af442b81f36d7d752518fba86fcd001
-```
+| Task | Prediction unit | Objective |
+|---|---|---|
+| Process anomaly detection | Individual process | Investigation prioritization |
+| Snapshot classification | Aggregate memory snapshot | Classification against dataset labels |
 
-**Trojan evaluation**
-
-```text
-c6c8db2c187607cdb2d8bfd6c7192c316429c84fcdf77e9011e66ac6c86a870c
-```
-
-Distinct fingerprints establish that the registered files differ. They do not independently establish execution independence, acquisition authenticity, or different underlying experimental environments.
-
-Original memory images are retained locally and are excluded from public distribution because of their size and evidence-handling considerations.
-
-![Experimental design and dataset separation](figures/publication/F02_Experimental_Design.png)
-
-*Figure 2. Historical experimental tracks. Evaluation V2 extends the aggregate snapshot evaluation separately.*
+These results must not be combined into a single malware detection accuracy measurement.
 
 ---
 
-## Foundational Memory Forensics
+## Forensic Investigation
 
-The initial implementation investigates Windows memory using Volatility 3 and transparent Python-based forensic rules.
+### Memory Artifact Extraction
 
-### Foundational Artifact Collection
+The framework uses Volatility 3 to examine artifacts including:
 
-| Plugin | RedLine | WinDump |
-|---|---:|---:|
-| `pslist` | 100 | 139 |
-| `pstree` | 100 | 139 |
-| `cmdline` | 100 | 139 |
-| `psscan` | 103 | 160 |
-| `netscan` | 113 | 174 |
-| Total artifact records | 516 | 690 |
+| Plugin | Purpose |
+|---|---|
+| `pslist` | Process enumeration |
+| `pstree` | Process hierarchy |
+| `cmdline` | Execution arguments |
+| `psscan` | Recovered process structures |
+| `netscan` | Recovered network objects |
+| `dlllist` | Loaded library records |
+| `handles` | Process and object references |
+| `vadinfo` | Virtual-memory regions |
+| `ldrmodules` | Loader mappings |
+| `svcscan` | Windows services |
+| `malfind` | Potentially suspicious memory regions |
+| `modules` | Kernel modules |
 
-These are recovered artifact-record counts, not counts of unique processes or verified network connections.
+Plugin coverage varies between experiments. Missing plugin outputs are not treated as proof that suspicious activity is absent.
 
 ### Explainable Detection Rules
+
+The foundational detector implements four forensic rules:
 
 | Rule | Indicator |
 |---|---|
 | R1 | Suspicious Office-to-scripting process relationship |
-| R2 | Encoded PowerShell command-line indicator |
-| R3 | Selected sensitive Windows process executing from an unexpected path |
-| R4 | Execution from a recognized temporary directory |
+| R2 | Encoded PowerShell execution |
+| R3 | Selected sensitive Windows process outside its expected path |
+| R4 | Temporary-directory execution |
 
-The rules identify investigative leads rather than confirmed malicious processes.
+The expanded event-log investigation adds behavioral indicators involving log clearing, remote-thread creation, process tampering, and suspicious execution context.
 
-### RedLine Investigation
+### Foundational RedLine Results
 
-The historical automated and guided manual investigations both identified two `oneetx.exe` process observations:
+The initial investigation identified two `oneetx.exe` process observations executing from a temporary directory.
 
 | Process | PID | Indicator |
 |---|---:|---|
-| `oneetx.exe` | 5480 | Temporary-directory execution |
-| `oneetx.exe` | 5896 | Temporary-directory execution |
+| oneetx.exe | 5480 | Temporary-directory execution |
+| oneetx.exe | 5896 | Temporary-directory execution |
 
-The manual comparison was non-blind because the investigator had prior exposure to the automated findings.
+Guided manual and automated investigations identified the same two candidates.
 
-Agreement therefore establishes consistency between the examined workflows, not independently verified detection accuracy.
+The comparison was non-blind and establishes agreement rather than independently validated detection accuracy.
 
 ### Evidence Reconstruction
 
-Evidence reconstruction preserves available:
+The framework reconstructs process-centered evidence using:
 
-- Process identifiers and names.
+- Process identity.
 - Parent-child relationships.
 - Executable paths.
 - Command-line arguments.
 - Process creation timestamps.
-- Recovered network objects.
-- Memory-object offsets.
-- Temporal inconsistencies.
-- Unresolved evidence associations.
+- Network artifacts.
+- Recovered kernel offsets.
+- Unresolved evidence relationships.
 
-A network-object timestamp is compared with the process creation time.
+Network timestamps are compared with process creation times:
 
 ```text
-delta_t = network_timestamp - process_creation_timestamp
+Time difference = Network timestamp - Process creation time
 ```
 
-Interpretation:
+A negative time difference indicates a temporally inconsistent association.
 
-- `delta_t < 0`: temporally inconsistent.
-- `delta_t >= 0`: chronologically plausible.
-- Missing timestamps: unresolved.
+Repeated network records sharing the same valid recovered kernel offset are grouped without discarding their original observations.
 
-Temporal plausibility does not independently establish network ownership.
-
-### Kernel-Offset Grouping
-
-Repeated network records sharing a valid recovered kernel offset are grouped while preserving their original observations.
-
-| PID | Network records | Distinct offsets | Temporally inconsistent records |
+| PID | Network records | Distinct offsets | Temporally inconsistent |
 |---|---:|---:|---:|
 | 5896 | 1 | 1 | 0 |
 | 5480 | 3 | 2 | 3 |
 
-This prevents repeated representations from being interpreted automatically as independent network connections.
+Temporal plausibility does not independently establish network ownership.
 
-### Synthetic Rule Validation
+### Memory and Sysmon Correlation
 
-| Measurement | Original detector | Corrected detector |
-|---|---:|---:|
-| Passing cases | 10/12 | 12/12 |
-| True positives | 5 | 5 |
-| True negatives | 5 | 7 |
-| False positives | 2 | 0 |
-| False negatives | 0 | 0 |
-| Accuracy | 83.33% | 100% |
+Process associations are evaluated using:
 
-The identified path-handling issues were corrected using Windows-specific normalization and directory-component matching.
+- Process ID.
+- Normalized process identity.
+- Process creation time.
+- Parent-process context.
+- ProcessGuid.
+- Lifecycle consistency.
 
-The 100% result applies only to the twelve constructed synthetic cases and does not establish real-world malware detection accuracy.
+PID matching alone is insufficient because process identifiers can be reused.
 
-### Historical Anomaly Ranking
-
-The foundational Isolation Forest experiment used:
-
-- 100 RedLine process observations.
-- 17 candidate numerical features.
-- 12 selected baseline features.
-- 200 isolation trees.
-- Random seed 42.
-
-The two rule-selected RedLine observations ranked eighth and ninth under the baseline feature configuration.
-
-A separate WinDump collection containing 139 processes was scored without retraining.
-
-This demonstrates recorded frozen-model transfer behavior, not externally validated detection accuracy.
-
-The foundational model is distinct from the later capture-separated hybrid model.
-
----
-
-## Memory and Event-Log Investigation
-
-The expanded framework analyzes recovered memory structures and available Windows Sysmon events.
-
-### Principal Volatility Plugins
-
-| Plugin | Recovered information |
-|---|---|
-| `pslist` | Process inventory |
-| `pstree` | Process hierarchy and executable context |
-| `cmdline` | Command-line arguments |
-| `dlllist` | Loaded library records |
-| `handles` | Recovered object references |
-| `vadinfo` | Virtual address descriptors |
-| `ldrmodules` | Loader mapping information |
-| `svcscan` | Service records |
-| `malfind` | Potentially suspicious memory regions |
-| `modules` | Kernel module records |
-
-The expanded pilot deferred `psscan` and `netscan`. Missing plugin coverage is not interpreted as negative evidence.
-
-### Expanded Behavioral Indicators
-
-The Windows event-log analysis extends the foundational detector with selected indicators involving:
-
-- Event-log clearing.
-- Office-to-interpreter relationships.
-- Encoded PowerShell.
-- Temporary-path execution.
-- Remote-thread creation.
-- Process-tampering events.
-
-These remain contextual forensic indicators, not independently verified maliciousness labels.
-
-### Cross-Source Correlation
-
-The correlation procedure:
-
-1. Parses event records with source hashes and timestamps.
-2. Reconstructs activity using source identity and ProcessGuid.
-3. Matches memory observations using PID, normalized process name, and creation-time agreement within one second.
-4. Evaluates parent and lifecycle context.
-5. Preserves unresolved or conflicting associations.
-6. Evaluates Sysmon Event 8 using its source-process role.
-
-PID matching alone is insufficient because identifiers may be reused.
-
-![Cross-source evidence correlation](figures/publication/F03_Cross_Source_Correlation.png)
-
-*Figure 3. Identity, temporal, and lifecycle validation.*
+![Cross-source correlation](figures/publication/F03_Cross_Source_Correlation.png)
 
 ### Correlation Results
 
 | Measurement | Benign | Trojan | Combined |
 |---|---:|---:|---:|
 | Memory processes | 138 | 133 | 271 |
-| Sysmon records parsed | 98,281 | 155,295 | 253,576 |
+| Parsed Sysmon records | 98,281 | 155,295 | 253,576 |
 | Unique identity candidates | 89 | 41 | 130 |
-| Parent-corroborated eligible processes | 81 | 38 | 119 |
+| Log-eligible processes | 81 | 38 | 119 |
 | Associated events | 79,737 | 42,133 | 121,870 |
 
-The correlation procedure obtained:
+Log association eligibility covers 43.91% of the evaluation population.
 
-- Unique identity candidate coverage: 47.97%.
-- Log association eligibility: 43.91%.
-- Associated event coverage: 48.06%.
+These measurements describe evidence coverage, not independently verified attribution accuracy.
 
-These are evidence-coverage measurements rather than independently verified attribution accuracy.
-
-The remaining events must not automatically be classified as irrelevant or invalid.
-
-![Evidence association coverage](figures/publication/F04_Evidence_Association.png)
-
-*Figure 4. Cross-source evidence coverage and unresolved association boundaries.*
+![Evidence association](figures/publication/F04_Evidence_Association.png)
 
 ---
 
-## Process-Level Isolation Forest
+## Process-Level Anomaly Detection
 
-Independent process-level malware labels are unavailable.
+Isolation Forest is used to identify statistically unusual process observations without requiring independently labelled malicious and benign processes.
 
-Isolation Forest provides an unsupervised approach for identifying statistically unusual process observations without requiring unsupported malicious or benign labels.
+### Why Isolation Forest?
 
-The capture-separated experiment uses one publisher-labelled Benign reference capture and two separate evaluation captures.
+- Independent process-level malware labels are unavailable.
+- Unsupervised learning can identify unusual feature combinations.
+- The model complements existing forensic indicators.
+- Statistical anomalies can be presented as investigative leads.
 
-### Experimental Population
-
-| Partition | Processes |
-|---|---:|
-| Reference training | 139 |
-| Benign evaluation | 138 |
-| Trojan evaluation | 133 |
-| Total evaluation | 271 |
-
-Evaluation captures were inspected before the experiment but excluded from numerical model fitting and threshold estimation.
+A higher anomaly score indicates greater statistical unusualness, not a calibrated probability of malware.
 
 ### Model Configuration
 
@@ -551,333 +352,192 @@ Evaluation captures were inspected before the experiment but excluded from numer
 | Algorithm | Isolation Forest |
 | Estimators | 200 |
 | Random seed | 42 |
-| Maximum samples | Auto; 139 effective |
-| Contamination | Auto |
-| Missing-value treatment | Training-only median imputation |
+| Reference training processes | 139 |
+| Evaluation processes | 271 |
 | Candidate features | 16 |
 | Selected features | 14 |
-| Threshold policy | Training anomaly-score 95th percentile |
+| Missing-value treatment | Training-only median imputation |
+| Threshold selection | Training score 95th percentile |
 | Frozen threshold | 0.5549813452100737 |
 | Score convention | Negative `score_samples` |
-| Flag condition | Anomaly score greater than or equal to threshold |
 
-A higher score indicates greater statistical unusualness under the fitted reference model.
-
-It is not a calibrated probability of malware presence.
+The model, selected features, preprocessing, and threshold remain frozen during evaluation.
 
 ### Selected Features
 
-```text
-threads
-child_count
-wow64
-command_length
-command_missing
-path_length
-dll_record_count
-observed_handle_count
-process_handle_count
-thread_handle_count
-vad_region_count
-private_vad_ratio
-executable_vad_ratio
-running_service_count
-```
+| Feature category | Selected features |
+|---|---|
+| Process structure | `threads`, `child_count`, `wow64` |
+| Execution context | `command_length`, `command_missing`, `path_length` |
+| Loaded libraries | `dll_record_count` |
+| Object references | `observed_handle_count`, `process_handle_count`, `thread_handle_count` |
+| Memory characteristics | `vad_region_count`, `private_vad_ratio`, `executable_vad_ratio` |
+| Services | `running_service_count` |
 
-### Feature Interpretation
+Process identifiers are retained for forensic correlation rather than used as direct model features.
 
-| Feature group | Investigative meaning | Limitation |
-|---|---|---|
-| Threads and child count | Process activity and hierarchy | Legitimate system roles vary |
-| WOW64 | Compatibility context | Not a malware indicator by itself |
-| Command and path features | Available execution context | Missing or long commands may be legitimate |
-| DLL records | Module-loading characteristics | Large applications may load many DLLs |
-| Handle counts | Observed resource and object references | Counts alone do not prove injection |
-| VAD characteristics | Virtual-memory layout and permissions | Private or executable memory can be legitimate |
-| Service count | Observed process-service associations | Missing association is not proof of absence |
-
-The training audit excluded:
-
-- `path_missing`, which duplicated `command_missing`.
-- `loader_mapping_count`, which was highly redundant with `dll_record_count`.
-
-Process identifiers are retained for evidence correlation rather than used as direct model features.
-
-Seven reference training processes met the threshold. This is not an independently validated false-positive-rate estimate.
-
-### Frozen Model Fingerprint
-
-```text
-4ddbb9750efeb73e92d4181de088d3989c74bd238cb4e47ace158d9679a5c380
-```
-
-The selected feature schema, preprocessing component, trained estimator, and threshold remain frozen during evaluation.
-
-![Frozen Isolation Forest methodology](figures/publication/F08_Frozen_Isolation_Forest.png)
-
-*Figure 5. Capture-separated anomaly training and frozen inference.*
+![Frozen Isolation Forest](figures/publication/F08_Frozen_Isolation_Forest.png)
 
 ---
 
-## Hybrid Forensic Prioritization
+## Hybrid Investigation Results
 
-The hybrid framework combines selected deterministic forensic indicators and statistical anomaly flags.
+The hybrid framework combines deterministic forensic rules with statistical anomaly detection.
 
-### Selected Hybrid Rule Baseline
+### Selected Hybrid Rules
 
 | Rule | Indicator |
 |---|---|
-| M1 | Associated Malfind memory region observed |
+| M1 | Observed Malfind memory region |
 | M2 | Additional private readable, writable, and executable memory region |
 | L1 | Eligible Sysmon Event 8, source-process role |
 | L2 | Eligible Sysmon Event 25 |
 
-This selected baseline is narrower than the complete historical detector.
+This selected rule baseline is narrower than the complete historical forensic detector.
 
-### Hybrid Decision Policy
+### Comparative Results
 
-Let:
-
-- `R` represent the selected forensic rule flag.
-- `M` represent the statistical anomaly flag.
-- `E` represent log-association eligibility.
-
-The hybrid union is:
-
-```text
-U = R OR M
-```
-
-The shared-signal condition is:
-
-```text
-D = R AND M
-```
-
-The union retains every candidate selected by either component.
-
-Shared signals are not necessarily statistically independent confirmations.
-
-### Comparative Evaluation
-
-| Method | Benign (138) | Trojan (133) | Combined (271) | Flagged proportion |
-|---|---:|---:|---:|---:|
-| Selected forensic rules | 3 | 2 | 5 | 1.8450% |
-| Frozen Isolation Forest | 7 | 6 | 13 | 4.7970% |
-| Hybrid union | 8 | 7 | 15 | 5.5351% |
+| Method | Benign capture | Trojan capture | Total |
+|---|---:|---:|---:|
+| Selected forensic rules | 3 | 2 | 5 |
+| Frozen Isolation Forest | 7 | 6 | 13 |
+| Hybrid union | 8 | 7 | 15 |
 
 The rule and ML counts include shared alerts.
 
-### Alert Overlap
-
-| Category | Processes |
+| Alert category | Processes |
 |---|---:|
 | Rules-exclusive | 2 |
 | ML-exclusive | 10 |
 | Shared rule and ML alerts | 3 |
 | Hybrid union | 15 |
-| Neither component flags | 256 |
-
-The union is calculated as:
+| Neither signal | 256 |
 
 ```text
-5 + 13 - 3 = 15
+Hybrid candidates = Rule alerts + ML alerts - Shared alerts
+
+                  = 5 + 13 - 3
+
+                  = 15
 ```
 
-Jaccard similarity:
+The hybrid union flags 15 of 271 processes, representing 5.5351% of the evaluation population.
 
-```text
-3 / 15 = 0.20
-```
-
-The hybrid union produces three times as many review candidates as the selected rules baseline by construction.
-
-This does not demonstrate increased malware recall or detection accuracy.
+The result demonstrates complementary review coverage, not independently validated malware detection improvement.
 
 ![Hybrid alert coverage](figures/publication/F09_Hybrid_Alert_Coverage.png)
 
-*Figure 6. Inclusive and exclusive investigative signals.*
+### Evidence-Aware Priority Levels
 
-### Evidence-Aware Priority Policy
+| Priority | Condition | Processes |
+|---|---|---:|
+| P1 | Both rule and ML signals | 3 |
+| P2 | Rule signal only | 2 |
+| P3 | ML signal only | 10 |
+| P4 | Neither signal; insufficient log association | 144 |
+| P5 | Neither signal; eligible log association | 112 |
 
-| Priority | Condition | Interpretation | Processes |
-|---|---|---|---:|
-| P1 | R=1, M=1 | Shared-signal review | 3 |
-| P2 | R=1, M=0 | Rule-exclusive review | 2 |
-| P3 | R=0, M=1 | ML-exclusive review | 10 |
-| P4 | R=0, M=0, E=0 | Evidence-coverage review | 144 |
-| P5 | R=0, M=0, E=1 | Routine review | 112 |
+P1-P3 represent the fifteen flagged candidates.
 
-The historical policy was specified after observing baseline results.
-
-P1-P3 contain fifteen flagged candidates.
-
-P4 identifies 144 additional evidence-coverage review cases.
+P4 identifies additional evidence-coverage review requirements.
 
 P5 does not establish that a process is benign.
 
 ![Evidence-aware priorities](figures/publication/F10_Evidence_Aware_Priorities.png)
 
-*Figure 7. Historical five-tier investigation policy.*
+### Worked Investigation Example
 
-### Worked Forensic Examples
-
-| Capture / Process | PID | Rule | Anomaly score | Priority |
+| Process | PID | Rule | Anomaly score | Priority |
 |---|---:|---|---:|---|
-| Trojan / SearchHost.exe | 3508 | M1 | 0.699738 | P1 |
-| Benign / WWAHost.exe | 6656 | M1 | 0.597589 | P1 |
-| Trojan / PowerShell.exe | 5052 | M2 | 0.400824 | P2 |
-| Benign / System | 4 | None | 0.737698 | P3 |
+| SearchHost.exe | 3508 | M1 | 0.699738 | P1 |
+| WWAHost.exe | 6656 | M1 | 0.597589 | P1 |
+| PowerShell.exe | 5052 | M2 | 0.400824 | P2 |
+| System | 4 | None | 0.737698 | P3 |
 
-#### SearchHost.exe
+PowerShell illustrates why deterministic findings should remain available even when an anomaly score falls below the ML threshold.
 
-Both components flag the process. The corresponding memory-region evidence requires further investigation.
+System illustrates why statistical unusualness alone does not establish malicious activity.
 
-#### WWAHost.exe
-
-Both components flag the process, but cross-source log association is not eligible.
-
-Agreement does not establish complete corroboration.
-
-#### PowerShell.exe
-
-The process satisfies the M2 forensic condition despite receiving an anomaly score below the frozen threshold.
-
-The rule finding is preserved.
-
-#### System
-
-The process receives a high statistical anomaly score despite having no selected deterministic indicator.
-
-Three selected features are missing, illustrating why evidence sufficiency should be evaluated before scoring.
-
-![Process-level forensic case study](figures/publication/F11_Process_Level_Case_Study.png)
-
-*Figure 8. Complementary investigative signals and evidence limitations.*
+![Forensic case study](figures/publication/F11_Process_Level_Case_Study.png)
 
 ---
 
-## Intermediate Snapshot Classification
+## Snapshot-Level Classification
 
-The historical `ml_v2/` experiment operates on aggregate memory snapshot features rather than individual processes.
+The separate supervised machine-learning experiment evaluates aggregate memory snapshots using publisher-provided dataset labels.
 
-### Dataset Partitioning
+### Intermediate Random Forest Evaluation
 
-| Measurement | Records |
-|---|---:|
-| Original consolidated observations | 9,631 |
-| Quarantined observations | 8 |
-| Training | 5,798 |
-| Validation | 1,948 |
-| Test | 1,877 |
+The historical `ml_v2/` experiment uses:
 
-Candidate grouping constraints reduce observed overlap but do not prove execution independence.
-
-The selected Random Forest configuration used:
-
-- 300 trees.
 - 47 selected numerical features.
+- 300 Random Forest trees.
 - Training-only preprocessing.
-- Validation-selected frozen classification threshold.
+- Validation-selected classification threshold.
+- 1,877 held-out test observations.
 
-### Held-Out Performance
-
-| Metric | Random Forest |
+| Metric | Result |
 |---|---:|
 | Accuracy | 74.69% |
 | Balanced accuracy | 69.63% |
 | Precision | 92.97% |
 | Recall | 76.55% |
 | Specificity | 62.70% |
-| False-positive rate | 37.30% |
 | F1-score | 83.97% |
 | ROC-AUC | 0.77584 |
-| Average precision | 0.95388 |
-
-### Confusion Matrix
-
-| Dataset label | Predicted benign | Predicted malware |
-|---|---:|---:|
-| Benign | 158 | 94 |
-| Malware | 381 | 1,244 |
 
 The majority baseline achieves 86.57% accuracy but only 50% balanced accuracy.
 
-The Random Forest model missed 381 malware-category observations and incorrectly flagged 94 benign-category observations.
+This demonstrates why accuracy alone is insufficient for imbalanced malware datasets.
 
-The high positive predictive value does not establish reliable benign rejection.
-
-Group-bootstrap intervals were approximately:
-
-- Balanced accuracy: 64.88-74.23%.
-- ROC-AUC: 0.7242-0.8232.
-
-![Intermediate supervised classification](figures/publication/F05_Supervised_ML_Evaluation.png)
-
-*Figure 9. Historical 47-feature snapshot classification results.*
+![Supervised classification](figures/publication/F05_Supervised_ML_Evaluation.png)
 
 ### Feature Dependence
 
-Validation permutation and refitted ablation identified substantial dependence on:
-
-```text
-pslist.nprocs64bit
-```
+Feature importance and ablation analysis identified substantial dependence on `pslist.nprocs64bit`.
 
 Removing this feature reduced validation balanced accuracy from 79.04% to 70.93%.
 
-This indicates a potential environment-specific shortcut rather than an independently verified malware signature.
+This suggests a potential dataset-specific shortcut rather than an independently verified malware signature.
 
-![Feature dependence and ablation](figures/publication/F06_Feature_Dependence_and_Ablation.png)
+![Feature ablation](figures/publication/F06_Feature_Dependence_and_Ablation.png)
 
-*Figure 10. Historical feature-dependence evaluation.*
+### External Transfer Evaluation
 
----
+A separate three-feature Random Forest was evaluated on 58,596 observations from a CIC-MalMem-2022 third-party mirror.
 
-## External Transfer Evaluation
-
-A separate Random Forest using three harmonized memory features was evaluated on 58,596 observations from a CIC-MalMem-2022 third-party mirror.
-
-The full 47-feature intermediate model was not evaluated externally.
-
-| Metric | External transfer |
+| Metric | Result |
 |---|---:|
-| Balanced accuracy | 46.78% |
 | ROC-AUC | 0.52855 |
+| Balanced accuracy | 46.78% |
 | Recall | 55.61% |
 | Specificity | 37.94% |
 
 The tested configuration did not outperform the 50% balanced-accuracy baseline at its frozen threshold.
 
-This is an important negative research result.
+The full 47-feature model was not evaluated externally.
 
-Dataset shift and feature-definition differences may contribute to weak transfer, but their individual effects were not isolated.
-
-The final Evaluation V2 classifiers have not undergone an equivalent new independent external validation.
+This negative result highlights the limitations of transferring models between different forensic datasets.
 
 ![External transfer evaluation](figures/publication/F07_External_Transfer_Evaluation.png)
-
-*Figure 11. Separate three-feature transfer evaluation.*
 
 ---
 
 ## Evaluation V2
 
-Evaluation V2 extends the research methodology in response to limitations identified during the foundational and hybrid investigations.
+Evaluation V2 extends the original framework with stronger experimental methodology, statistical assessment, and evidence-aware inference.
 
 ### Research Extensions
 
-| Research objective | Implementation |
-|---|---|
-| Expanded evaluation population | Larger publisher-labelled snapshot dataset |
-| Leakage-conscious evaluation | Conservative grouped partitioning |
-| Comparative ML evaluation | Four-model comparison |
-| Statistical uncertainty | Group-bootstrap confidence intervals |
-| Model comparison | Paired statistical analysis |
-| Predictive uncertainty | Calibration and decision-margin auditing |
-| Evidentiary uncertainty | Explicit evidence-completeness checks |
-| Controlled defensive evaluation | Integrity and missing-feature experiments |
-| Practical characterization | Historical guarded workflow and runtime comparison |
+- Conservative grouped dataset partitioning.
+- Comparative evaluation of four machine-learning models.
+- Training-only feature selection and preprocessing.
+- Frozen validation-selected thresholds.
+- Group-bootstrap confidence intervals.
+- Paired statistical model comparison.
+- Calibration and uncertainty assessment.
+- Missing-evidence and integrity experiments.
+- Guarded process inference.
 
 ### Dataset Preparation
 
@@ -885,75 +545,24 @@ Evaluation V2 extends the research methodology in response to limitations identi
 |---|---:|
 | Integrity-verified dataset files | 8,632 |
 | Original snapshot CSV observations | 8,629 |
-| Extraction timeout exclusions | 215 |
-| Ambiguous multi-row exclusions | 530 |
-| Irregular file exclusions | 7 |
-| Incomplete or ambiguous group exclusions | 42 |
-| Total exclusions | 794 |
+| Excluded observations | 794 |
 | Retained observations | 7,835 |
+| Selected numerical features | 47 |
+| Dataset categories | 9 |
 
-The original numerical schema contained 96 aggregate features.
+### Grouped Evaluation
 
-Two entirely unavailable columns were removed, producing 94 candidate features.
+| Partition | Benign | Malware | Total |
+|---|---:|---:|---:|
+| Training | 495 | 4,205 | 4,700 |
+| Validation | 200 | 1,355 | 1,555 |
+| Held-out test | 215 | 1,365 | 1,580 |
 
-Training-only feature filtering retained 47 numerical features.
+Conservative execution grouping and fingerprint-based overlap checks reduce identifiable data leakage.
 
-### Dataset Categories
+The grouping assumptions do not establish complete execution independence.
 
-- Benign
-- Backdoor
-- Exploit
-- HackTool
-- Hoax
-- Rootkit
-- Trojan
-- Virus
-- Worm
-
-For the binary classification experiment, Benign maps to class 0 and the other eight dataset categories map to class 1.
-
-These are dataset-provided labels rather than independently authenticated maliciousness findings.
-
-### Grouped Experimental Partitions
-
-| Partition | Benign | Malware | Total | Conservative groups |
-|---|---:|---:|---:|---:|
-| Training | 495 | 4,205 | 4,700 | 641 |
-| Validation | 200 | 1,355 | 1,555 | 213 |
-| Held-out test | 215 | 1,365 | 1,580 | 215 |
-| Total | 910 | 6,925 | 7,835 | 1,069 |
-
-The partitioning procedure uses `StratifiedGroupKFold` with five folds and random seed 42.
-
-```text
-Fold 0: Held-out test
-Fold 1: Validation
-Folds 2-4: Training
-```
-
-Registered overlap checks examine:
-
-- Candidate execution groups.
-- Conservative split groups.
-- Source-file fingerprints.
-- Feature-vector fingerprints.
-
-Twelve recorded overlap checks passed.
-
-The execution groups remain provisional and do not establish complete statistical independence.
-
-### Evaluated Models
-
-1. Majority-class baseline.
-2. Class-weighted Logistic Regression.
-3. Isolation Forest fitted on benign-designated training observations.
-4. Class-weighted Random Forest.
-
-Data-dependent preprocessing is fitted using training observations only.
-
-Classification thresholds are selected on validation data and frozen before held-out evaluation.
-
-### Held-Out Model Performance
+### Held-Out Model Comparison
 
 | Model | ROC-AUC | Balanced accuracy |
 |---|---:|---:|
@@ -964,100 +573,63 @@ Classification thresholds are selected on validation data and frozen before held
 
 Random Forest achieved the highest observed ROC-AUC and balanced accuracy.
 
-The paired statistical analysis is required before making stronger model-superiority claims.
+### Random Forest Results
 
-### Random Forest Performance
-
-| Measurement | Result |
+| Metric | Result |
 |---|---:|
-| Frozen classification threshold | 0.88 |
+| Frozen threshold | 0.88 |
 | Accuracy | 79.24% |
 | Balanced accuracy | 76.43% |
 | Precision | 94.89% |
 | Recall | 80.29% |
 | Specificity | 72.56% |
 | False-positive rate | 27.44% |
-| False-negative rate | 19.71% |
-| F1-score | 0.86984 |
 | ROC-AUC | 0.83113 |
-| Average precision | 0.96553 |
 
-The majority baseline achieves 86.39% accuracy because the held-out population is strongly imbalanced.
+### Confusion Matrix
 
-Its balanced accuracy and ROC-AUC are both 0.50.
+| Actual dataset label | Predicted benign | Predicted malware |
+|---|---:|---:|
+| Benign | 156 | 59 |
+| Malware | 269 | 1,096 |
 
-### Held-Out Confusion Matrix
+The model incorrectly flagged 59 benign-category observations and missed 269 malware-category observations.
 
-| Dataset label | Predicted benign | Predicted malware | Total |
-|---|---:|---:|---:|
-| Benign | 156 | 59 | 215 |
-| Malware | 269 | 1,096 | 1,365 |
-| Total | 425 | 1,155 | 1,580 |
+These errors remain important despite the comparatively strong aggregate discrimination.
 
-The Random Forest model missed 269 malware-category observations and incorrectly flagged 59 benign-category observations.
+### Statistical Comparison
 
-### Category-Specific Performance
+Paired group-bootstrap analysis used 5,000 replicates.
 
-| Category | Correct predictions | Total | Correct rate |
-|---|---:|---:|---:|
-| Benign | 156 | 215 | 72.56% |
-| Backdoor | 165 | 190 | 86.84% |
-| Exploit | 24 | 25 | 96.00% |
-| HackTool | 83 | 110 | 75.45% |
-| Hoax | 190 | 195 | 97.44% |
-| Rootkit | 147 | 175 | 84.00% |
-| Trojan | 158 | 245 | 64.49% |
-| Virus | 132 | 170 | 77.65% |
-| Worm | 197 | 255 | 77.25% |
-
-The Benign correct rate represents specificity; the remaining categories represent category-specific recall.
-
-Trojan-category recall remains substantially weaker than several other categories.
-
-### Statistical Model Comparison
-
-Held-out uncertainty estimation uses 1,000 group-bootstrap replicates.
-
-Paired model comparison uses 5,000 replicates of the same 215 conservative test groups.
-
-The three retrospectively designated primary Random Forest comparisons use Bonferroni-adjusted 98.33% individual confidence intervals.
-
-| Comparison | ROC-AUC difference | Adjusted interval |
+| Random Forest compared with | ROC-AUC difference | Adjusted confidence interval |
 |---|---:|---|
-| Random Forest - Logistic Regression | 0.02231 | [-0.01809, 0.06054] |
-| Random Forest - Isolation Forest | 0.19536 | [0.11117, 0.28249] |
-| Random Forest - Majority baseline | 0.33113 | [0.28132, 0.37707] |
+| Logistic Regression | 0.02231 | [-0.01809, 0.06054] |
+| Isolation Forest | 0.19536 | [0.11117, 0.28249] |
+| Majority baseline | 0.33113 | [0.28132, 0.37707] |
 
-The observed results support higher Random Forest discrimination relative to Isolation Forest and the majority baseline under the evaluated assumptions.
+The analysis supports higher Random Forest discrimination relative to Isolation Forest and the majority baseline.
 
-The interval relative to Logistic Regression includes zero.
+Its advantage over Logistic Regression remains statistically inconclusive.
 
-Therefore:
+### Detailed Evaluation Documentation
 
-- Random Forest superiority over Logistic Regression remains inconclusive.
-- Statistical equivalence between these models is not established.
-- External generalization of the final models is not established.
-- The comparison is retrospective rather than prospectively registered.
-
-### Evaluation V2 Documentation
-
-- [Evaluation V2 overview](evaluation_v2/README.md)
-- [Consolidated experimental results](evaluation_v2/EXPERIMENTAL_RESULTS.md)
-- [Reproducibility documentation](evaluation_v2/REPRODUCIBILITY.md)
-- [Research limitations](evaluation_v2/LIMITATIONS.md)
-- [Proposed analyst evaluation protocol](evaluation_v2/ANALYST_EVALUATION_PROTOCOL.md)
+- [Evaluation V2 Overview](evaluation_v2/README.md)
+- [Experimental Results](evaluation_v2/EXPERIMENTAL_RESULTS.md)
+- [Reproducibility Guide](evaluation_v2/REPRODUCIBILITY.md)
+- [Research Limitations](evaluation_v2/LIMITATIONS.md)
+- [Proposed Analyst Evaluation Protocol](evaluation_v2/ANALYST_EVALUATION_PROTOCOL.md)
 
 ---
 
-## Uncertainty and Evidence Sufficiency
+## Evidence-Aware Inference
 
-Predictive uncertainty and evidentiary uncertainty are distinct.
+A machine-learning model can generate a numerical score even when its supporting evidence is incomplete.
 
-A numerical model score does not establish that its supporting forensic evidence is complete, authentic, or correctly attributed.
+This does not mean that the resulting prediction is forensically reliable.
 
-### Historical Process Missing-Data Sensitivity
+Evaluation V2 investigates this problem through missing-feature experiments, evidence-sufficiency policies, and explicit abstention.
 
-The frozen process model was evaluated under three training-derived imputation scenarios.
+### Process Missing-Data Sensitivity
 
 | Imputation strategy | ML flags |
 |---|---:|
@@ -1065,124 +637,41 @@ The frozen process model was evaluated under three training-derived imputation s
 | Training median | 13 |
 | Training Q75 | 14 |
 
-Results:
+Across the tested scenarios:
 
-- 270 of 271 process flags remained unchanged.
+- 270 of 271 flags remained unchanged.
 - Overall flag stability was 99.63%.
-- Among eighteen incomplete records, seventeen retained their original flag.
-- All 253 complete-feature records remained unchanged.
+- Among eighteen incomplete observations, seventeen retained their original flag.
 
-The Benign Memory Compression process, PID 1900, crossed the frozen threshold under alternative imputation values.
+This measures stability under selected imputation alternatives, not arbitrary missing-data robustness.
 
-| Imputation | Anomaly score |
-|---|---:|
-| Median | 0.551571 |
-| Q25 | 0.557218 |
-| Q75 | 0.560394 |
+![Missing-data robustness](figures/publication/F12_Missing_Data_Robustness.png)
 
-These experiments characterize sensitivity to selected imputation alternatives rather than classification correctness or arbitrary missing-data robustness.
+### Snapshot Missing-Evidence Evaluation
 
-![Missing-data sensitivity](figures/publication/F12_Missing_Data_Robustness.png)
-
-*Figure 12. Historical process-level imputation sensitivity.*
-
-### Snapshot Missing-Feature Evaluation
-
-Evaluation V2 includes 88 recorded robustness conditions:
-
-- One unmodified control.
-- Eighty random masking trials.
-- Six plugin-group removal conditions.
-- One complete feature-loss condition.
-
-| Missing features | ROC-AUC | Balanced accuracy | False-positive rate |
-|---|---:|---:|---:|
-| 0% | 0.83113 | 0.76426 | 0.27442 |
-| 10% | 0.80192 | 0.73165 | 0.34209 |
-| 25% | 0.75683 | 0.68859 | 0.43186 |
-| 50% | 0.67251 | 0.61702 | 0.59116 |
-| 75% | 0.60190 | 0.55930 | 0.76744 |
-| 100% | 0.50000 | 0.50000 | 1.00000 |
-
-Under complete evidence loss, unguarded median imputation allowed the classifier to produce identical observation-independent scores and classify every observation as malicious.
-
-This demonstrates why numerical inference must not be treated as evidence-supported inference.
-
-### Plugin-Group Sensitivity
-
-| Removed feature group | ROC-AUC |
-|---|---:|
-| None | 0.83113 |
-| pslist | 0.66401 |
-| handles | 0.77373 |
-| dlllist | 0.82651 |
-| ldrmodules | 0.83095 |
-| malfind | 0.81781 |
-| modules | 0.83127 |
-
-The reliability implications of missing evidence depend on which artifacts are unavailable, not merely the total number of missing features.
-
-### Calibration Audit
-
-The validation-only Random Forest calibration audit produced:
-
-| Measurement | Result |
-|---|---:|
-| Brier score | 0.09646 |
-| Prevalence-reference Brier score | 0.11208 |
-| Brier skill score | 0.13936 |
-| Log loss | 0.31724 |
-| Expected calibration error | 0.03334 |
-
-Local calibration differences remain despite comparatively small aggregate calibration error.
-
-No newly calibrated classifier was fitted.
-
-### Decision-Margin Analysis
-
-| Review margin | Validation observations routed to review | Retained prediction error |
+| Missing features | ROC-AUC | Balanced accuracy |
 |---|---:|---:|
-| No abstention | 0% | 20.77% |
-| 0.05 | 22.51% | 19.83% |
-| 0.10 | 74.60% | 32.15% |
+| 0% | 0.83113 | 76.43% |
+| 10% | 0.80192 | 73.17% |
+| 25% | 0.75683 | 68.86% |
+| 50% | 0.67251 | 61.70% |
+| 75% | 0.60190 | 55.93% |
+| 100% | 0.50000 | 50.00% |
 
-Increasing a symmetric review margin did not consistently reduce retained prediction errors.
+Under complete evidence loss, the unguarded model classified every observation as malicious after numerical imputation.
 
-Decision-threshold proximity is therefore not treated as a sufficient standalone uncertainty policy.
+This demonstrates the need to assess evidence availability before allowing inference.
 
-### Snapshot Evidence-Sufficiency Policy
+### Evidence-Sufficiency Policy
 
 The experimental snapshot policy requires:
 
-1. Accepted integrity-verification status.
-2. At least 90% overall selected-feature completeness.
-3. Complete availability of selected `pslist` features.
-4. At least 80% availability of selected `handles` features.
+- Accepted integrity verification.
+- At least 90% overall selected-feature completeness.
+- All selected `pslist` features available.
+- At least 80% of selected `handles` features available.
 
-Completeness is evaluated before numerical imputation.
-
-```text
-Evidence gate =
-    accepted_integrity
-    AND overall_completeness >= 0.90
-    AND pslist_completeness == 1.00
-    AND handles_completeness >= 0.80
-```
-
-The policy produces:
-
-| Status | Meaning |
-|---|---|
-| `HIGH_PRIORITY` | Evidence gate passes and score reaches 0.90 |
-| `MANUAL_REVIEW` | Evidence gate passes but score is below 0.90 |
-| `INSUFFICIENT_EVIDENCE` | Required evidence is unavailable |
-| `INTEGRITY_FAILURE` | Accepted integrity status is unavailable |
-
-The high-priority review threshold of 0.90 is separate from the frozen binary classification threshold of 0.88.
-
-No score is generated when the evidence gate fails.
-
-### Guarded Snapshot Abstention
+When evidence is insufficient, the policy withholds scoring instead of generating an unsupported prediction.
 
 | Missing features | Mean abstention |
 |---|---:|
@@ -1190,345 +679,166 @@ No score is generated when the evidence gate fails.
 | 10% | 62.65% |
 | 25% | 99.77% |
 | 50% | 100% |
-| 75% | 100% |
 | 100% | 100% |
 
-The policy prevents unsupported scoring under the tested conditions.
-
-However, high abstention rates may increase evidence-recovery and manual-review requirements.
-
-The thresholds were informed by completed experiments and require independent confirmation.
+The conservative policy prevents unsupported inference under the tested conditions, but may increase evidence-recovery and manual-review requirements.
 
 ### Guarded Process Inference
 
-The experimental process policy requires at least twelve of fourteen selected features before permitting ML scoring.
-
-Independent deterministic findings remain available even when the ML score is withheld.
+The experimental process policy requires at least twelve of fourteen selected features before allowing ML inference.
 
 ```text
-Forensic evidence
-        |
-        v
-Assess selected feature availability
-        |
-        +-- At least 12 of 14 available
-        |              |
-        |              v
-        |       Frozen ML inference
-        |
-        +-- Fewer than 12 available
-                       |
-                       v
-              Explicit abstention
+Process evidence
+       |
+       v
+Check feature availability
+       |
+       +-- Sufficient evidence --> Frozen ML scoring
+       |
+       +-- Insufficient evidence --> Explicit abstention
 
-Independent rule findings remain preserved.
+Deterministic forensic findings remain available.
 ```
 
-### Guarded Process Results
+| Measurement | Result |
+|---|---:|
+| Evaluated processes | 271 |
+| Processes scored | 253 |
+| Processes withheld | 18 |
+| Deterministic findings preserved | 5 |
+| Immediate guarded review candidates | 11 |
+| Historical alerts retrospectively routed to evidence recovery | 4 |
 
-| Capture | Total | Scored | Withheld |
-|---|---:|---:|---:|
-| Benign | 138 | 128 | 10 |
-| Trojan | 133 | 125 | 8 |
-| Combined | 271 | 253 | 18 |
+The immediate review queue decreased from fifteen to eleven candidates.
 
-The process-scoring coverage is 93.36%, with 6.64% withheld.
+Four historical alerts were retrospectively associated with evidence recovery, while fourteen additional incomplete records also require consideration.
 
-### Historical and Guarded Workflow Comparison
+This does not establish reduced false positives, improved malware recall, or reduced total analyst workload.
 
-| Measurement | Historical | Guarded |
-|---|---:|---:|
-| Deterministic rule findings | 5 | 5 |
-| ML alerts | 13 | 9 |
-| Immediate hybrid review candidates | 15 | 11 |
-| Historical alerts routed to evidence recovery | — | 4 |
-| Historical alerts retrospectively accounted for | 15 | 15 |
-| Additional insufficient-evidence records | — | 14 |
+### Integrity Evaluation
 
-The immediate review queue decreased by 26.67%.
+Controlled integrity testing examined modified, incomplete, and unavailable research artifacts.
 
-However, four historical ML alerts were retrospectively associated with evidence recovery, and fourteen additional incomplete observations require consideration.
-
-This does not demonstrate:
-
-- Improved malware detection recall.
-- Reduced false positives.
-- Preservation of every live malware alert.
-- Reduced total analyst workload.
-- Measured human analyst time savings.
-
-The guarded workflow is an experimental prototype rather than a fully deployed replacement for every original inference entry point.
-
----
-
-## Controlled Integrity Evaluation
-
-SHA-256 fingerprints establish consistency with registered reference files.
-
-They do not independently authenticate evidence acquisition or guarantee that the initial reference was trustworthy.
-
-### Integrity Model
-
-```text
-Calculated SHA-256 == Registered reference SHA-256
-```
-
-The verification procedure also checks file availability and recorded byte counts where applicable.
-
-### Controlled Modification Results
-
-| Condition | Recorded behavior |
-|---|---|
-| Unmodified control | Accepted; 1,555 scores generated |
-| Changed feature value | Rejected before scoring |
-| Deleted row | Rejected before scoring |
-| Inserted row | Rejected before scoring |
-| Renamed column | Rejected before scoring |
-| Truncated file | Rejected before scoring |
-| Reordered rows | Rejected before scoring |
-| Empty file | Rejected before scoring |
-| Missing evidence | Rejected before scoring |
-| Modified model artifact | Rejected before scoring |
-
-The ten controlled checks passed.
-
-The results establish defined rejection behavior under trusted-reference assumptions.
-
-Row reordering represents a byte-level modification and is not necessarily a harmful semantic change.
-
-These tests do not establish comprehensive adversarial resistance.
-
-### Defensive Validation Summary
-
-| Experiment | Recorded result |
+| Validation experiment | Recorded result |
 |---|---:|
 | Snapshot robustness conditions | 88 |
 | Snapshot uncertainty conditions | 88 |
-| Controlled integrity and tampering checks | 10/10 |
-| Process pre-inference defensive checks | 14/14 |
+| Controlled integrity checks | 10/10 |
+| Pre-inference defensive checks | 14/14 |
 | Integrated workflow checks | 12/12 |
 
-These checks overlap with broader research validation and should not automatically be added to regression-suite totals.
+The integrity safeguards depend on trustworthy reference fingerprints.
+
+They establish defined rejection behavior under tested conditions, not comprehensive adversarial resistance or authenticated evidence acquisition.
 
 ---
 
-## Computational Performance
+## Performance
 
-### Historical Stage-Level Benchmark
+### Stage-Level Benchmark
 
-Nine operations were evaluated using one warm-up and ten measured repetitions each, producing ninety measured observations.
+The historical benchmark contains ninety measured operations using existing forensic artifacts.
 
-The benchmark used one machine with warm-cache artifact processing.
-
-| Operation | Benign mean (ms) | Trojan mean (ms) |
+| Operation | Benign mean | Trojan mean |
 |---|---:|---:|
-| Feature extraction from existing CSVs | 472.626 | 440.957 |
-| Frozen model inference | 2.470 | 2.635 |
-| Selected rule evaluation | 118.432 | 64.060 |
-| Hybrid integration | 46.954 | 28.866 |
+| Feature extraction | 472.626 ms | 440.957 ms |
+| Frozen model scoring | 2.470 ms | 2.635 ms |
+| Selected rule evaluation | 118.432 ms | 64.060 ms |
+| Hybrid integration | 46.954 ms | 28.866 ms |
 
-Combined hybrid integration:
+Combined hybrid integration averaged **75.839 ms**.
 
-| Measurement | Result |
-|---|---:|
-| Mean | 75.839 ms |
-| Median | 74.512 ms |
-| Standard deviation | 3.777 ms |
-| Descriptive P95 | 81.863 ms |
+![Computational performance](figures/publication/F13_Computational_Performance.png)
 
-The separate eight-plugin raw training extraction took 145.36 seconds.
+### Guarded Workflow Benchmark
 
-Recorded model fitting took 76.525 ms.
-
-![Stage-level computational performance](figures/publication/F13_Computational_Performance.png)
-
-*Figure 13. Historical stage-level timing using existing artifacts.*
-
-### Guarded Integrated Workflow
-
-The integrated benchmark contains forty measurements and twenty paired comparisons.
-
-| Capture | Original mean (ms) | Guarded mean (ms) | Change |
+| Capture | Original workflow | Guarded workflow | Change |
 |---|---:|---:|---:|
-| Benign | 607.273 | 611.418 | +0.68% |
-| Trojan | 522.483 | 514.644 | -1.50% |
+| Benign | 607.273 ms | 611.418 ms | +0.68% |
+| Trojan | 522.483 ms | 514.644 ms | -1.50% |
 
-The benchmark includes:
+The benchmark uses preserved artifacts and excludes original evidence acquisition, Volatility extraction, model loading, final serialization, and human interpretation.
 
-- Feature extraction from existing CSV artifacts.
-- Selected rule evaluation.
-- Frozen model inference.
-- In-memory evidence integration.
-
-The benchmark excludes:
-
-- Original evidence acquisition.
-- Volatility memory extraction.
-- Model loading.
-- Final report serialization.
-- Retrospective evidence-recovery annotations.
-- Human analyst interpretation.
-
-Peak memory usage was not measured.
-
-The results support computational feasibility under the evaluated conditions, not statistical runtime equivalence, end-to-end latency, or demonstrated analyst time savings.
+The results support computational feasibility under the measured conditions, not demonstrated analyst time savings.
 
 ---
 
-## Software Validation and Reproducibility
+## Validation and Reproducibility
 
-### Historical Validation
+### Recorded Software Validation
 
-| Validation stage | Successful checks |
+| Development stage | Successful checks |
 |---|---:|
-| Foundational synthetic and regression checks | 30/30 |
-| Intermediate regression tests | 245/245 |
-| Intermediate synthetic detector cases | 12/12 |
-| Intermediate combined checks | 257/257 |
-| Final recorded local regression suite | 279/279 |
+| Foundational validation | 30/30 |
+| Intermediate validation | 257/257 |
+| Final local regression suite | 279/279 |
 
-The intermediate 257 checks were repeated in a fresh same-machine environment using existing research artifacts.
+The final recorded regression suite completed in 5.992 seconds with zero failures, errors, or skips.
 
-The validation counts overlap and must not be added together.
+These validation counts overlap and must not be added together.
 
-### Final Recorded Local Regression
+![Software validation](figures/publication/F14_Software_Validation_and_Reproducibility.png)
 
-| Measurement | Result |
-|---|---:|
-| Tests passed | 279 |
-| Failures | 0 |
-| Errors | 0 |
-| Skips | 0 |
-| Runtime | 5.992 seconds |
-
-A later recorded publication regression run also passed 279 tests in 5.653 seconds.
-
-These results were obtained with the required historical experimental artifacts installed.
-
-![Historical software validation](figures/publication/F14_Software_Validation_and_Reproducibility.png)
-
-*Figure 14. Historical intermediate 257-check validation, distinct from the final recorded 279-test suite.*
+The figure documents the historical intermediate validation stage.
 
 ### Independent Regression Verification
 
-| Measurement | Recorded local run | Earlier source-only run | Artifact-inclusive independent run |
-|---|---:|---:|---:|
-| Runner entries | 279 | 222 | 272 |
-| Successful entries | 279 | 221 | 269 |
-| Assertion failures | 0 | 0 | 2 |
-| Import errors | 0 | 1 | 1 |
-| Skipped classes | 0 | 3 | 0 |
-| Overall outcome | Pass | Fail | Fail |
+| Measurement | Final recorded local run | Artifact-inclusive independent run |
+|---|---:|---:|
+| Runner entries | 279 | 272 |
+| Successful entries | 279 | 269 |
+| Assertion failures | 0 | 2 |
+| Errors | 0 | 1 |
+| Skips | 0 | 0 |
+| Overall outcome | Pass | Fail |
 
-The artifact-inclusive independent run recovered more test coverage than the earlier source-only checkout.
+The independent run encountered:
 
-Its remaining problems involved:
+- A missing `python-evtx` dependency.
+- A scikit-learn version mismatch affecting two failure-path tests.
 
-- Missing `python-evtx` dependency.
-- An incompatible scikit-learn version encountered before the expected validation error in two failure-path tests.
+The independent invocation therefore remains a partial verification rather than a complete successful reproduction.
 
-The affected tests were:
+### Research Integrity Verification
 
-```text
-test_forensic_logs
-test_evaluation_quality_mismatch
-test_incorrect_evaluation_source
-```
+The registered research release contains 334 integrity-manifest entries.
 
-The overall independent invocation did not pass.
-
-The standalone synthetic detector invocation in the artifact-inclusive environment also timed out.
-
-No fresh successful synthetic result is claimed for that invocation.
-
-The earlier source-only result is retained as reported in the previous verification record; its original execution logs were not recovered.
-
-### Experimental Environments
-
-| Dependency | Recorded original environment | Artifact-inclusive independent environment |
-|---|---|---|
-| Python | 3.9.6 / 3.12.7 | 3.13.5 |
-| NumPy | 1.26.4 | 2.3.5 |
-| Pandas | 2.2.2 | 2.2.3 |
-| scikit-learn | 1.5.1 | 1.8.0 |
-| Joblib | 1.4.2 | 1.5.3 |
-| SciPy | 1.13.1 | 1.17.0 |
-| python-evtx | 0.8.1 | Unavailable |
-
-The independent environment differs materially from the recorded pinned environments.
-
-Model compatibility and integrity safeguards should not be disabled merely to obtain passing test results.
-
-### Independent Research Integrity Verification
-
-The final historical research manifest contains 334 registered files.
-
-Three authorized documentation changes were recorded through a separate integrity amendment.
-
-Independent consistency verification established:
+Independent verification of that release confirmed:
 
 | Measurement | Result |
 |---|---:|
-| Registered files | 334 |
-| Unchanged files matching references | 331 |
-| Documented amended files matching references | 3 |
-| Unexpected mismatches | 0 |
+| Unchanged registered files | 331 |
+| Documented amended files | 3 |
+| Unexpected modifications | 0 |
 | Missing registered files | 0 |
 
-The original amended paths were:
+These checks apply to the audited research release before subsequent documentation edits.
 
-```text
-evaluation_v2/README.md
-evaluation_v2/REPRODUCIBILITY.md
-evaluation_v2/templates/captures.csv
-```
+Any later authorized changes should be recorded separately without overwriting the original integrity manifest.
 
-These checks concern the registered research release before subsequent README edits.
+### Parsed Sysmon Verification
 
-Any later authorized documentation changes must be recorded separately rather than silently replacing the original reference manifest.
+| Capture | Independently checked records |
+|---|---:|
+| Benign | 98,281 |
+| Trojan | 155,295 |
+| Total | 253,576 |
 
-### Independent Parsed Sysmon Verification
+The parsed event counts, event-type distributions, and recorded source identifiers matched their archived summaries.
 
-The preserved Benign and Trojan parsed Sysmon exports were independently streamed and checked against their corresponding summaries.
+No invalid JSON records were identified.
 
-| Measurement | Benign | Trojan |
-|---|---:|---:|
-| Recorded event count | 98,281 | 155,295 |
-| Independently counted records | 98,281 | 155,295 |
-| Invalid JSON records | 0 | 0 |
-| Source-field mismatches | 0 | 0 |
-| Event distribution matches | Yes | Yes |
-| Recorded Sysmon Event ID 255 records | 190 | 832 |
+Original binary EVTX parsing was not independently repeated.
 
-All 253,576 parsed records were successfully read.
+### Reproducibility Scope
 
-Event ID 255 identifies recorded Sysmon error events, not JSON parsing failures.
+The public repository contains source code, research documentation, and selected aggregate results.
 
-This verification establishes internal consistency of the preserved parsed outputs.
+The authorized research archive preserves additional artifacts, including trained models, extracted evidence, feature tables, experimental predictions, and validation logs.
 
-The original binary EVTX files were not independently examined, and the original EVTX extraction was not independently repeated.
+Original memory images are retained locally.
 
-### Reproducibility Boundary
-
-| Research component | Verification status |
-|---|---|
-| Historical local regression | Recorded complete pass |
-| Independent regression | Partial; overall invocation failed |
-| Registered research integrity | Independently checked against recorded references |
-| Parsed Sysmon exports | Independently checked for internal consistency |
-| Original memory images | Retained locally |
-| Original raw memory extraction | Not independently rerun |
-| Original binary EVTX parsing | Not independently rerun |
-| Frozen model artifacts | Preserved in authorized research archive |
-| Full ML retraining and experimental reruns | Not independently completed |
-| Independent process ground truth | Not available |
-| Controlled human analyst evaluation | Proposed, not executed |
-
-The public repository excludes restricted raw evidence and selected generated artifacts.
-
-The authorized research archive preserves additional experimental evidence, including extracted artifacts, trained models, feature tables, partitions, predictions, validation records, and integrity manifests.
-
-A source-only clone is not a complete reproduction package.
+Complete independent raw-data reexecution and exact-environment reproduction remain outstanding.
 
 ---
 
@@ -1537,42 +847,16 @@ A source-only clone is not a complete reproduction package.
 ```text
 ai-augmented-memory-forensics/
 |
-|-- forensic_logs/
-|   EVTX parsing, process reconstruction,
-|   behavioral indicators and evidence assessment
-|
-|-- forensic_correlation/
-|   Normalization, identity matching,
-|   temporal alignment and lifecycle validation
-|
-|-- hybrid_forensics/
-|   Process feature extraction, feature auditing,
-|   reference training, frozen inference,
-|   deterministic rules and hybrid prioritization
-|
-|-- ml/
-|   Foundational RedLine anomaly experiments
-|
-|-- ml_v2/
-|   Intermediate aggregate memory classification
-|   and exploratory external transfer
-|
-|-- evaluation_v2/
-|   Grouped evaluation, statistical comparison,
-|   uncertainty assessment, integrity safeguards,
-|   guarded inference and research documentation
-|
-|-- research_results/
-|   Published machine-readable aggregate results
-|
-|-- tests/
-|   Synthetic, regression and artifact-dependent tests
-|
-|-- figures/
-|   Research graphics and historical screenshots
-|
-|-- references/
-|   Supporting research materials
+|-- forensic_logs/          Event-log analysis
+|-- forensic_correlation/   Cross-source evidence correlation
+|-- hybrid_forensics/       Process features and hybrid inference
+|-- ml/                     Foundational anomaly experiments
+|-- ml_v2/                  Intermediate snapshot classification
+|-- evaluation_v2/          Final evaluation and research extensions
+|-- research_results/       Published aggregate results
+|-- figures/                Research graphics
+|-- references/             Supporting research materials
+|-- tests/                  Software validation
 |
 |-- detector.py
 |-- detector_redline.py
@@ -1582,8 +866,8 @@ ai-augmented-memory-forensics/
 |-- evidence_reconstruction_v3.py
 |-- integrate_evidence.py
 |-- final_report.py
-|-- validate_detector.py
 |-- crossview.py
+|-- validate_detector.py
 |
 |-- requirements.txt
 |-- requirements-lock.txt
@@ -1594,21 +878,11 @@ ai-augmented-memory-forensics/
 `-- README.md
 ```
 
-Local dataset directories, generated reports, extracted evidence, and serialized models may not be present in a public checkout.
-
-Their availability depends on the research release and authorized distribution package.
+Raw datasets, generated reports, private evidence, and serialized models are not necessarily included in the public repository.
 
 ---
 
 ## Installation
-
-### Requirements
-
-The historical process experiments used Python 3.9.6.
-
-The snapshot evaluation environment used Python 3.12.7.
-
-Python 3.9 is retained for historical compatibility and is not recommended as a new production deployment environment.
 
 ### Clone the Repository
 
@@ -1620,11 +894,9 @@ cd ai-augmented-memory-forensics
 
 ### Historical Process Environment
 
-Create the environment using a compatible Python interpreter.
+The historical process experiments used Python 3.9.6.
 
 ```bash
-python3.9 --version
-
 python3.9 -m venv .venv-process
 
 source .venv-process/bin/activate
@@ -1634,19 +906,15 @@ python -m pip install -r requirements-repro.txt
 python -m pip check
 ```
 
-The historical expanded lock file is also preserved:
+The historical expanded dependency lock is also available in `requirements-lock-v2.txt`.
 
-```bash
-python -m pip install -r requirements-lock-v2.txt
-```
-
-Use the dependency specification corresponding to the intended experiment rather than combining incompatible historical locks indiscriminately.
+Use the dependency specification appropriate to the experiment.
 
 ### Snapshot Evaluation Environment
 
-```bash
-python3.12 --version
+Evaluation V2 snapshot experiments used Python 3.12.7.
 
+```bash
 python3.12 -m venv .venv-snapshot
 
 source .venv-snapshot/bin/activate
@@ -1656,17 +924,148 @@ python -m pip install -r requirements-snapshot-repro.txt
 python -m pip check
 ```
 
-### Volatility Verification
-
-In the appropriate forensic environment:
+### Verify Volatility
 
 ```bash
 vol --help
 ```
 
-### Software Tests
+The historical Python environments are documented for experimental reproducibility, not as recommendations for a new production deployment.
 
-From the repository root:
+---
+
+## Usage
+
+The following commands describe the expanded historical hybrid experiment.
+
+The corresponding local forensic artifacts, manifests, and model files must be available before executing artifact-dependent stages.
+
+Use a separate working copy when regenerating outputs.
+
+### 1. Inspect a Memory Image
+
+```bash
+MEMORY_IMAGE="/path/to/authorized/memory-image.mem"
+
+vol -f "$MEMORY_IMAGE" windows.info.Info
+```
+
+### 2. Extract Process Artifacts
+
+```bash
+vol -q -r csv \
+  -f "$MEMORY_IMAGE" \
+  windows.pslist.PsList > pslist.csv
+```
+
+The process feature pipeline requires these eight validated CSV files:
+
+```text
+pslist.csv
+pstree.csv
+cmdline.csv
+dlllist.csv
+handles.csv
+vadinfo.csv
+ldrmodules.csv
+svcscan.csv
+```
+
+The corresponding `artifact_integrity_manifest.csv` must contain validated file records using:
+
+```text
+filename,size_bytes,sha256
+```
+
+Record extraction commands, tool versions, exit statuses, file sizes, schemas, and SHA-256 fingerprints.
+
+### 3. Generate Reference Process Features
+
+```bash
+python -m hybrid_forensics.process_features \
+  --memory-dir reports/memory/training_benign \
+  --output reports/hybrid_v1/training_benign_process_features.csv \
+  --metadata reports/hybrid_v1/training_benign_feature_metadata.json
+```
+
+### 4. Audit Process Features
+
+```bash
+python -m hybrid_forensics.feature_quality \
+  --features reports/hybrid_v1/training_benign_process_features.csv \
+  --metadata reports/hybrid_v1/training_benign_feature_metadata.json \
+  --output reports/hybrid_v1/training_benign_feature_quality.json
+```
+
+Repeat the corresponding feature extraction and auditing procedures for the evaluation captures.
+
+### 5. Train the Reference Model
+
+```bash
+python -m hybrid_forensics.train_anomaly_model \
+  --features reports/hybrid_v1/training_benign_process_features.csv \
+  --metadata reports/hybrid_v1/training_benign_feature_metadata.json \
+  --quality reports/hybrid_v1/training_benign_feature_quality.json \
+  --output-dir reports/hybrid_v1/frozen_model
+```
+
+A newly serialized model may have a different fingerprint from the original frozen artifact.
+
+Do not bypass the historical model-identity or version checks.
+
+Only deserialize trusted and verified local model files.
+
+### 6. Run Selected Forensic Rules
+
+The corresponding integrated evidence report must already exist.
+
+```bash
+DATASET=benign
+
+python -m hybrid_forensics.rules_baseline \
+  --input "reports/correlation_v1/${DATASET}_integrated_evidence.json" \
+  --output "reports/hybrid_v1/${DATASET}_rules_baseline.json"
+```
+
+### 7. Run Frozen Anomaly Inference
+
+```bash
+python -m hybrid_forensics.anomaly_inference \
+  --dataset "$DATASET" \
+  --features "reports/hybrid_v1/${DATASET}_process_features.csv" \
+  --metadata "reports/hybrid_v1/${DATASET}_feature_metadata.json" \
+  --quality "reports/hybrid_v1/${DATASET}_feature_quality_v2.json" \
+  --model-dir reports/hybrid_v1/frozen_model \
+  --output-dir "reports/hybrid_v1/ml_only/${DATASET}"
+```
+
+### 8. Generate Hybrid Investigation Priorities
+
+```bash
+python -m hybrid_forensics.hybrid_priority \
+  --dataset "$DATASET" \
+  --output "reports/hybrid_v1/hybrid/${DATASET}_hybrid.json"
+```
+
+Repeat Steps 6-8 using:
+
+```bash
+DATASET=trojan
+```
+
+### 9. Generate Experimental Reports
+
+```bash
+python -m hybrid_forensics.comparative_evaluation
+
+python -m hybrid_forensics.missing_data_sensitivity
+
+python -m hybrid_forensics.performance_benchmark
+```
+
+These stages require the corresponding preserved input artifacts.
+
+### 10. Run Software Validation
 
 ```bash
 python -m unittest discover -s tests -v
@@ -1684,473 +1083,123 @@ Check Python source compilation:
 python -m compileall -q .
 ```
 
-Artifact-dependent tests may require local models, extracted forensic evidence, generated reports, or registered metadata.
+Artifact-dependent tests may be skipped or fail when required data or dependencies are unavailable.
 
-Report missing dependencies, skipped tests, assertion failures, and successful tests separately.
+### Evaluation V2
 
-A successful source-only invocation does not necessarily reproduce the complete historical suite.
+For the final grouped evaluation, statistical comparisons, uncertainty experiments, and guarded inference procedures, follow the dedicated documentation:
+
+[Evaluation V2 Reproducibility Guide](evaluation_v2/REPRODUCIBILITY.md)
+
+The historical hybrid commands above do not automatically reproduce all Evaluation V2 experiments.
 
 ---
 
-## Running the Expanded Experiment
+## Research Results
 
-The commands below describe the historical expanded hybrid experiment.
+Machine-readable aggregate experimental results are available in the [`research_results/`](research_results/) directory.
 
-They do not constitute a complete automated reconstruction of every research stage.
-
-Required evidence and historical artifacts must be available in the expected local directories.
-
-Use a separate authorized working copy when regenerating artifacts. Several modules intentionally refuse to overwrite existing research outputs.
-
-### Execution Prerequisites
-
-| Stage | Required inputs |
+| Research component | Supporting results |
 |---|---|
-| Memory extraction | Authorized original memory image and compatible Volatility environment |
-| Feature extraction | Eight validated plugin CSVs and their integrity manifest |
-| Cross-source correlation | Memory inventory and parsed Sysmon evidence |
-| Selected rule evaluation | Integrated evidence and memory indicators |
-| Frozen inference | Audited features, original model bundle and matching metadata |
-| Hybrid prioritization | Corresponding rule and anomaly reports |
-| Full regression | Required historical research artifacts |
-
-### Step 1: Inspect and Extract Memory Artifacts
-
-Set the path to the authorized memory image:
-
-```bash
-MEMORY_IMAGE="/path/to/authorized/memory-image.mem"
-```
-
-Inspect memory-image information:
-
-```bash
-vol -f "$MEMORY_IMAGE" windows.info.Info
-```
-
-Example CSV extraction:
-
-```bash
-vol -q -r csv \
-  -f "$MEMORY_IMAGE" \
-  windows.pslist.PsList > pslist.csv
-```
-
-The expanded process feature extractor requires the following plugin outputs:
-
-| Plugin identifier | Expected CSV |
-|---|---|
-| `windows.pslist.PsList` | `pslist.csv` |
-| `windows.pstree.PsTree` | `pstree.csv` |
-| `windows.cmdline.CmdLine` | `cmdline.csv` |
-| `windows.dlllist.DllList` | `dlllist.csv` |
-| `windows.handles.Handles` | `handles.csv` |
-| `windows.vadinfo.VadInfo` | `vadinfo.csv` |
-| `windows.ldrmodules.LdrModules` | `ldrmodules.csv` |
-| `windows.svcscan.SvcScan` | `svcscan.csv` |
-
-Save validated outputs under the intended capture directory.
-
-Record extraction commands, tool versions, exit statuses, schemas, file sizes, row counts, and fingerprints.
-
-The feature extractor expects:
-
-```text
-artifact_integrity_manifest.csv
-```
-
-with fields:
-
-```text
-filename,size_bytes,sha256
-```
-
-A manifest should register validated outputs, not silently authenticate failed or incomplete extraction.
-
-### Step 2: Generate Reference Process Features
-
-```bash
-python -m hybrid_forensics.process_features \
-  --memory-dir reports/memory/training_benign \
-  --output reports/hybrid_v1/training_benign_process_features.csv \
-  --metadata reports/hybrid_v1/training_benign_feature_metadata.json
-```
-
-Audit the reference feature representation:
-
-```bash
-python -m hybrid_forensics.feature_quality \
-  --features reports/hybrid_v1/training_benign_process_features.csv \
-  --metadata reports/hybrid_v1/training_benign_feature_metadata.json \
-  --output reports/hybrid_v1/training_benign_feature_quality.json
-```
-
-Repeat feature extraction and auditing using the corresponding evaluation-capture paths.
-
-### Step 3: Train the Reference Model
-
-```bash
-python -m hybrid_forensics.train_anomaly_model \
-  --features reports/hybrid_v1/training_benign_process_features.csv \
-  --metadata reports/hybrid_v1/training_benign_feature_metadata.json \
-  --quality reports/hybrid_v1/training_benign_feature_quality.json \
-  --output-dir reports/hybrid_v1/frozen_model
-```
-
-The historical training and inference modules enforce experiment-specific population, feature, environment, and model-identity checks.
-
-A newly trained model may have a different serialized fingerprint.
-
-Do not represent a newly serialized model as the original frozen reference artifact.
-
-Only deserialize trusted, verified local model files.
-
-### Step 4: Evaluate the Selected Rule Baseline
-
-Set the evaluation capture:
-
-```bash
-DATASET=benign
-```
-
-Run the selected hybrid rules:
-
-```bash
-python -m hybrid_forensics.rules_baseline \
-  --input "reports/correlation_v1/${DATASET}_integrated_evidence.json" \
-  --output "reports/hybrid_v1/${DATASET}_rules_baseline.json"
-```
-
-The corresponding integrated correlation report must already exist.
-
-### Step 5: Perform Frozen Anomaly Inference
-
-```bash
-python -m hybrid_forensics.anomaly_inference \
-  --dataset "$DATASET" \
-  --features "reports/hybrid_v1/${DATASET}_process_features.csv" \
-  --metadata "reports/hybrid_v1/${DATASET}_feature_metadata.json" \
-  --quality "reports/hybrid_v1/${DATASET}_feature_quality_v2.json" \
-  --model-dir reports/hybrid_v1/frozen_model \
-  --output-dir "reports/hybrid_v1/ml_only/${DATASET}"
-```
-
-The corrected evaluation feature-quality filenames are intentionally retained.
-
-The original model bundle and associated metadata must satisfy the recorded compatibility and integrity checks.
-
-### Step 6: Generate Hybrid Priorities
-
-```bash
-python -m hybrid_forensics.hybrid_priority \
-  --dataset "$DATASET" \
-  --output "reports/hybrid_v1/hybrid/${DATASET}_hybrid.json"
-```
-
-Repeat Steps 4-6 using:
-
-```bash
-DATASET=trojan
-```
-
-### Step 7: Comparative Evaluation
-
-After generating both evaluation reports:
-
-```bash
-python -m hybrid_forensics.comparative_evaluation
-```
-
-### Step 8: Missing-Data Sensitivity
-
-```bash
-python -m hybrid_forensics.missing_data_sensitivity
-```
-
-### Step 9: Computational Benchmark
-
-```bash
-python -m hybrid_forensics.performance_benchmark
-```
-
-### Step 10: Evaluation V2
-
-Evaluation V2 contains separate dataset preparation, grouped evaluation, statistical analysis, integrity verification, and guarded inference procedures.
-
-Follow the experiment-specific instructions in:
-
-- [Evaluation V2 README](evaluation_v2/README.md)
-- [Reproducibility guide](evaluation_v2/REPRODUCIBILITY.md)
-- [Experimental results](evaluation_v2/EXPERIMENTAL_RESULTS.md)
-
-The historical hybrid commands do not automatically reproduce Evaluation V2.
-
-Independent process-ground-truth evaluation entry points remain available for future authorized labelled experiments.
-
-Such a new labelled process evaluation has not been completed.
-
-### Primary Generated Outputs
-
-```text
-reports/correlation_v1/final_integrated_report.json
-
-reports/hybrid_v1/comparative_evaluation/
-    comparative_evaluation.json
-    comparative_evaluation.md
-    method_comparison.csv
-    priority_distribution.csv
-    prioritized_review_queue.csv
-
-reports/hybrid_v1/missing_data_sensitivity/
-    sensitivity_summary.json
-
-reports/hybrid_v1/performance_benchmark/
-    benchmark_summary.json
-
-reports/reproducibility/
-    reproducibility_summary.json
-```
-
-These are recorded local output locations, not a guarantee that every generated file is included in a public checkout.
-
-### Verify Existing Historical Artifacts
-
-Where the corresponding trusted manifests and artifacts are available:
-
-```bash
-shasum -a 256 -c \
-  reports/hybrid_v1/frozen_model_sha256.txt
-
-shasum -a 256 -c \
-  reports/hybrid_v1/comparative_evaluation_sha256.txt
-
-shasum -a 256 -c \
-  reports/hybrid_v1/sensitivity_sha256.txt
-
-shasum -a 256 -c \
-  reports/hybrid_v1/performance_sha256.txt
-
-shasum -a 256 -c \
-  reports/reproducibility/final_reproducibility_sha256.txt
-```
-
-The final research manifest additionally requires applying its documented authorized amendments.
-
-Do not silently regenerate reference hashes to conceal unexpected mismatches.
-
----
-
-## Published Experimental Results
-
-Machine-readable aggregate research results are available in:
-
-[`research_results/`](research_results/README.md)
-
-| Research component | Supporting result |
-|---|---|
-| Method comparison | [Method comparison CSV](research_results/method_comparison.csv) |
-| Evidence-aware priorities | [Priority distribution](research_results/priority_distribution.csv) |
-| Hybrid evaluation | [Comparative evaluation](research_results/comparative_evaluation.json) |
+| Hybrid method comparison | [Method comparison](research_results/method_comparison.csv) |
+| Investigation priorities | [Priority distribution](research_results/priority_distribution.csv) |
+| Comparative evaluation | [Evaluation results](research_results/comparative_evaluation.json) |
 | Missing-data sensitivity | [Sensitivity summary](research_results/sensitivity_summary.json) |
 | Computational performance | [Benchmark results](research_results/benchmark_results.csv) |
 | Historical reproducibility | [Reproducibility summary](research_results/reproducibility_summary.json) |
+| Final evaluation | [Evaluation V2 results](evaluation_v2/EXPERIMENTAL_RESULTS.md) |
 
-The published summaries provide supporting numerical evidence for the documented experiments.
+Research graphics are available in [`figures/publication/`](figures/publication/).
 
-They do not constitute independent malware ground truth or a complete raw-evidence reproduction package.
-
-### Research Graphics
-
-The fourteen historical publication graphics are available in:
-
-[`figures/publication/`](figures/publication/)
-
-They document the original research architecture, dataset separation, evidence correlation, machine-learning experiments, hybrid prioritization, missing-data sensitivity, computational performance, and software validation.
-
-Evaluation V2 results are separately documented in its research documentation.
+These results provide supporting numerical evidence for the documented experiments, not independently verified malware ground truth.
 
 ---
 
-## Major Research Contributions
+## Limitations
 
-| Contribution | Supporting experimental evidence |
-|---|---|
-| Explainable suspicious-process detection | Four foundational rules and corrected twelve-case synthetic validation |
-| Process-centered evidence reconstruction | Temporal validation and recovered kernel-offset grouping |
-| Cross-source forensic correlation | 119 eligible process associations and 121,870 associated events |
-| Capture-separated anomaly inference | 139 reference processes, 14 selected features, 271 evaluation processes |
-| Complementary hybrid prioritization | Fifteen distinct candidates combining deterministic and statistical signals |
-| Grouped snapshot evaluation | 7,835 retained observations and four-model comparison |
-| Statistical model assessment | Group-bootstrap uncertainty and paired comparisons |
-| Evidence-aware inference | Explicit abstention under insufficient feature availability |
-| Controlled integrity safeguards | Rejection of nine modified or unavailable experimental inputs |
-| Guarded process workflow | 253 scored observations and 18 abstentions while preserving deterministic findings |
-| Computational feasibility | Historical component measurements and paired integrated workflow benchmarking |
-| Research artifact preservation | Registered manifests, models, experimental results and validation records |
-
-The contributions are primarily methodological, integrative, and experimental.
-
-The project applies existing forensic tools and machine-learning algorithms rather than claiming a fundamentally new anomaly detection algorithm or memory acquisition mechanism.
+- Independent process-level malicious and benign labels are unavailable.
+- Statistical anomalies do not establish malicious activity.
+- The process reference model uses one training capture.
+- Evaluation captures were previously inspected and may share an underlying testbed.
+- Cross-source evidence association remains conditional on available artifacts.
+- Dataset labels and grouped partitions do not guarantee execution independence.
+- The historical external transfer experiment demonstrated weak generalization.
+- Evidence-sufficiency thresholds require independent confirmation.
+- Integrity fingerprints do not independently authenticate evidence acquisition.
+- The implementation focuses on offline Windows memory investigation.
+- Full independent raw-data reproduction remains incomplete.
+- Human analyst time savings have not been experimentally established.
 
 ---
 
-## Limitations and Future Work
+## Future Work
 
-### Ground Truth
+Future research will focus on:
 
-Independent malicious or benign labels for individual recovered processes are unavailable.
+- Independently labelled process-level evaluation.
+- Multiple independent memory captures.
+- Improved cross-source evidence association.
+- External validation of the final snapshot models.
+- Additional forensic detection rules.
+- Independent evidence-sufficiency policy evaluation.
+- Stronger authenticated evidence provenance.
+- Broader operating-system support.
+- End-to-end computational benchmarking.
+- Controlled human analyst evaluation.
 
-Consequently, process-level hybrid precision, recall, false-positive rate, and detection accuracy cannot be established.
+The proposed analyst evaluation protocol is available in:
 
-Publisher-labelled memory snapshots cannot be used as direct labels for every process contained within them.
+[Analyst Evaluation Protocol](evaluation_v2/ANALYST_EVALUATION_PROTOCOL.md)
 
-### Capture Independence
-
-The reference process anomaly model uses one training capture.
-
-Evaluation captures were previously inspected and may share an underlying experimental environment.
-
-Capture separation is not equivalent to blinded independent evaluation.
-
-### Evidence Association
-
-PID reuse, ambiguous timestamps, missing telemetry, truncated process names, and incomplete extraction constrain association reliability.
-
-Temporal plausibility does not establish ownership.
-
-### Model Generalization
-
-The aggregate snapshot experiments exhibit:
-
-- Class imbalance.
-- Potential environment-specific shortcuts.
-- Provisional execution grouping.
-- Category-specific classification weaknesses.
-- Weak external transfer in a separate historical experiment.
-
-The final Evaluation V2 models require independent external validation.
-
-### Evidence Uncertainty
-
-Imputation does not reconstruct missing forensic evidence.
-
-The tested missing-feature conditions do not encompass every possible evidence-loss or misleading-value scenario.
-
-The evidence-sufficiency thresholds remain exploratory and require independent confirmation.
-
-### Integrity and Provenance
-
-Registered fingerprints establish consistency with reference files.
-
-They do not independently authenticate acquisition, prove chain of custody, or exclude manipulation before fingerprint registration.
-
-The safeguards depend on trusted reference manifests and verification code.
-
-### Practical Investigative Utility
-
-The measured reduction in the immediate guarded review queue does not establish lower total analyst workload.
-
-The computational benchmarks do not measure human investigation duration, complete acquisition-to-report latency, or peak memory consumption.
-
-### Platform and Detection Scope
-
-The implementation is offline and Windows-focused.
-
-Additional operating systems, comprehensive threat coverage, and real-time monitoring remain outside the completed scope.
-
-### Reproducibility
-
-Original memory images are retained locally.
-
-Historical models, extracted artifacts, predictions, and validation outputs are preserved in the authorized research archive.
-
-The latest independent regression run remains partial because of dependency and environment differences.
-
-Full independent raw-data reexecution, exact-environment reproduction, and complete experimental reruns remain outstanding.
-
-### Future Research
-
-Future work should investigate:
-
-1. Independently labelled individual processes.
-2. Multiple independent memory captures and execution environments.
-3. Blinded process-ground-truth assessment.
-4. Independent external snapshot evaluation.
-5. Independent confirmation of evidence-sufficiency thresholds.
-6. Structured missingness and misleading-value scenarios.
-7. Stronger authenticated evidence provenance.
-8. Broader forensic detection coverage.
-9. Additional operating-system support.
-10. End-to-end acquisition-to-report benchmarking.
-11. Peak memory and resource measurements.
-12. Controlled human analyst evaluation.
-
-The proposed analyst evaluation protocol is documented separately and has not yet been executed.
+This protocol has not yet been executed.
 
 ---
 
 ## References
 
-### Academic Research
+### Research Papers
 
-- Casey, E. *Digital Evidence and Computer Crime: Forensic Science, Computers, and the Internet*, 3rd edition. Academic Press, 2011.
-
-- Kent, K., Chevalier, S., Grance, T., and Dang, H. *Guide to Integrating Forensic Techniques into Incident Response*. NIST SP 800-86, 2006.  
-  https://doi.org/10.6028/NIST.SP.800-86
-
-- Oliveri, A., Dell'Amico, M., and Balzarotti, D. *An OS-agnostic Approach to Memory Forensics*. NDSS, 2023.  
-  https://www.ndss-symposium.org/ndss-paper/an-os-agnostic-approach-to-memory-forensics/
-
-- Liu, F. T., Ting, K. M., and Zhou, Z.-H. *Isolation Forest*. IEEE International Conference on Data Mining, 2008.  
-  https://doi.org/10.1109/ICDM.2008.17
-
-- Breiman, L. *Random Forests*. Machine Learning, 45, 5-32, 2001.  
-  https://doi.org/10.1023/A:1010933404324
+- [An OS-agnostic Approach to Memory Forensics — Fossil](https://www.ndss-symposium.org/ndss-paper/an-os-agnostic-approach-to-memory-forensics/)
+- [Isolation Forest — Liu, Ting, and Zhou](https://doi.org/10.1109/ICDM.2008.17)
+- [Random Forests — Breiman](https://doi.org/10.1023/A:1010933404324)
+- [NIST SP 800-86 — Guide to Integrating Forensic Techniques into Incident Response](https://doi.org/10.6028/NIST.SP.800-86)
 
 ### Tools and Documentation
 
 - [Volatility 3](https://github.com/volatilityfoundation/volatility3)
 - [Microsoft Sysmon](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon)
-- [Scikit-learn Documentation](https://scikit-learn.org/stable/)
+- [Scikit-learn](https://scikit-learn.org/stable/)
 
-### Research Datasets
+### Datasets
 
-- [CyberDefenders RedLine](https://cyberdefenders.org/)
+- [CyberDefenders](https://cyberdefenders.org/)
 - [BCCC-MalMem-SnapLog-2025](http://bccc.laps.yorku.ca/BCCC-MalMem-SnapLog-2025/)
 - [BCCC-Mal-NetMemLog-2026](http://bccc.laps.yorku.ca/BCCC-Mal-NetMemLog-2026/)
-- [CIC-MalMem-2022 Publisher](https://www.unb.ca/cic/datasets/malmem-2022.html)
+- [CIC-MalMem-2022](https://www.unb.ca/cic/datasets/malmem-2022.html)
 - [CIC-MalMem-2022 Third-Party Mirror](https://huggingface.co/datasets/bvk/CIC-MalMem-2022)
 
 ### Project Documentation
 
-- [Project Repository](https://github.com/ibansal3-beep/ai-augmented-memory-forensics)
 - [Published Research Results](research_results/README.md)
 - [Evaluation V2](evaluation_v2/README.md)
 - [Experimental Results](evaluation_v2/EXPERIMENTAL_RESULTS.md)
-- [Reproducibility Documentation](evaluation_v2/REPRODUCIBILITY.md)
-- [Research Limitations](evaluation_v2/LIMITATIONS.md)
+- [Reproducibility Guide](evaluation_v2/REPRODUCIBILITY.md)
 - Previous project versions and supporting experimental documentation.
 
 ---
 
 ## Conclusion
 
-This project demonstrates an explainable forensic investigation-support framework combining Windows memory artifacts, event-log reconstruction, deterministic forensic reasoning, and machine-learning-assisted investigative prioritization.
+AI-Augmented Memory Forensics demonstrates how deterministic forensic indicators, statistical anomaly detection, evidence correlation, and uncertainty-aware inference can support explainable Windows forensic investigation.
 
-The capture-separated hybrid experiment evaluated 271 processes. Selected forensic rules identified five candidates, frozen anomaly detection identified thirteen candidates, and their union preserved fifteen distinct investigative alerts.
+The hybrid experiment retained fifteen distinct review candidates across 271 evaluated processes, demonstrating complementary rule-based and statistical signals.
 
-Evaluation V2 strengthens the internal snapshot-classification methodology through conservative grouped partitioning, training-only preprocessing, comparative model evaluation, and statistical uncertainty assessment.
+Evaluation V2 strengthened the snapshot classification methodology, achieving a highest observed ROC-AUC of 0.83113 and balanced accuracy of 76.43% using Random Forest.
 
-Random Forest achieved a held-out ROC-AUC of 0.83113 and balanced accuracy of 76.43%. Its discrimination advantage over Logistic Regression remained statistically inconclusive.
+Evidence-sufficiency and integrity experiments further demonstrate the importance of withholding unsupported model outputs when forensic evidence is incomplete or inconsistent.
 
-The missing-evidence experiments demonstrated that numerical imputation can produce unsupported model outputs when forensic evidence is unavailable. Experimental guarded inference addressed this limitation through explicit evidence-sufficiency checks and abstention.
+The framework supports forensic triage, evidence reconstruction, and human investigative decision-making rather than autonomous malware confirmation.
 
-Historical guarded process evaluation scored 253 observations, withheld eighteen, and preserved all five deterministic findings. Four historical ML alerts were retrospectively associated with evidence recovery.
+---
 
-The final recorded local regression suite passed 279 tests. Independent artifact-inclusive regression verification remained partial, while all 334 registered research files and 253,576 parsed Sysmon records were independently checked for consistency within their respective verification scopes.
-
-The central research contribution is the integration of explainable forensic reasoning, complementary statistical prioritization, qualified evidence association, and explicit evidentiary uncertainty.
-
-The project supports human forensic triage and evidence reconstruction rather than autonomous malware confirmation.
-
-Independent process-level detection accuracy, external generalization of the final models, comprehensive adversarial resistance, full raw-data reproduction, and measured human analyst time savings remain open research questions.
+**Academic Research Project | Digital Forensics | Memory Analysis | Explainable Machine Learning**
